@@ -25,9 +25,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Test
         if: github.event_name != 'schedule'
-        run: |
-          playwright install --with-deps chromium
-          pytest -q
+        run: pytest -q
       - name: Build from the league sheets
         env:
           ODRL_SEASON_SHEET: ${{ secrets.ODRL_SEASON_SHEET }}

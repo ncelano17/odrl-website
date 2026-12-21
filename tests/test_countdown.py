@@ -24,7 +24,7 @@ def test_eastern_to_utc():
 def browser():
     with sync_playwright() as p:
         local = "/opt/pw-browsers/chromium"
-        b = p.chromium.launch(executable_path=local if os.path.exists(local) else None)
+        b = p.chromium.launch(**({"executable_path": local} if os.path.exists(local) else {"channel": "chrome"}))
         yield b
         b.close()
 
