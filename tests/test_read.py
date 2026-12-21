@@ -110,3 +110,24 @@ def test_whole_numbers_written_as_decimals():
         s["Team Rosters "]["C10"] = 715.0
     lgx = variant(change)
     assert lgx.series["premier"].drivers[1].car == "24" and lgx.series["premier"].drivers[1].team == "Seven One Five"
+
+
+def flagged(s):
+    ws = s["Premier R03"]
+    ws["F10"], ws["G10"], ws["H10"], ws["I10"], ws["M10"] = "Gusst", None, None, "Check roster entry", "Regular"
+
+
+def test_row_the_sheet_flags_is_shown_without_points():
+    lgx = variant(flagged)
+    x = lgx.series["premier"].races[2].results[2]
+    assert (x.pos, x.tag, x.total, x.race_points) == (3, "Gusst", None, None)
+    assert lgx.warnings == ["Premier R03, row 10: the sheet says 'Check roster entry', so this finish has no points."]
+
+
+def test_blank_points_on_a_scored_row_still_stop():
+    def change(s):
+        flagged(s)
+        s["Premier R03"]["I10"] = "Scored"
+    import pytest
+    with pytest.raises(lg.CheckError, match="Premier R03, row 10"):
+        variant(change)

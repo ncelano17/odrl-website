@@ -48,8 +48,8 @@ class Result:
     pos: int
     tag: str
     team: str
-    race_points: float
-    total: float
+    race_points: float | None  # both None when the sheet hasn't matched the gamertag
+    total: float | None
     stage1: int | None = None
     stage2: int | None = None
     is_sub: bool = False
@@ -132,6 +132,7 @@ class League:
     wins: list
     champions: list
     matches: dict
+    warnings: list = field(default_factory=list)
 
     def all_time(self, tag):
         name = self.matches.get(person(tag))
@@ -264,14 +265,19 @@ def _kind(track):
     return "qualifier" if "qualifier" in t else "duel" if "duel" in t else "race"
 
 
-def _read_results(wb, series, race, names, codes):
+def _read_results(wb, series, race, names, codes, warnings):
     tab = f"{series.tab_prefix} R{race.round:02d}"
     ws = tables.tab(wb, tab)
     pos = "Position" if series.has_stages else "Finish"
-    cols = [pos, "Race Results", "Race pts", "Total pts", "Team", "Entry type", "Sub team"]
+    cols = [pos, "Race Results", "Race pts", "Total pts", "Entry status", "Team", "Entry type", "Sub team"]
     cols += ["Stage 1 Results", "Stage 1 pts", "Stage 2 Results", "Stage 2 pts"] if series.has_stages else ["Fastest lap driver"]
     for r in tables.read(ws, cols, "Race Results", until=ws.max_row + 1):
-        if None in (r[pos], r["Race pts"], r["Total pts"]):
+        flagged = str(r["Entry status"] or "").casefold() == "check roster entry"
+        if flagged and r[pos] is not None and r["Total pts"] is None:
+            if r[pos] == 1:
+                raise CheckError(f"{tab}, row {r['row']}: the winner is marked 'Check roster entry'. Fix the gamertag there.")
+            warnings.append(f"{tab}, row {r['row']}: the sheet says 'Check roster entry', so this finish has no points.")
+        elif None in (r[pos], r["Race pts"], r["Total pts"]):
             raise CheckError(f"{tab}, row {r['row']}, has a finisher with a blank position or points.")
     rows = tables.read(ws, cols, pos, until=ws.max_row + 1)
     stage = [{}, {}]
@@ -294,13 +300,13 @@ def _read_results(wb, series, race, names, codes):
         sub = r["Entry type"] == "Sub"
         race.results.append(Result(
             _num(r[pos], f"{at}, {pos}"), tag, _owner_name(series, r["Sub team"] if sub else r["Team"], codes),
-            _num(r["Race pts"], f"{at}, Race pts") or 0, _num(r["Total pts"], f"{at}, Total pts") or 0,
+            _num(r["Race pts"], f"{at}, Race pts"), _num(r["Total pts"], f"{at}, Total pts"),
             *(s.get(person(tag), (None, None))[1] or None for s in stage), sub))
     if not race.results or race.results[0].pos != 1:
         raise CheckError(f"{tab} is marked Complete but has no winner in position 1.")
 
 
-def _series(wb, series, seats, names, codes):
+def _series(wb, series, seats, names, codes, warnings):
     tab = f"{series.name} Standings"
     ws = tables.tab(wb, tab)
     cols = ["Rank", "Driver", "Starts", "Points", "Wins", "Top 5s", "Top 10s"]
@@ -334,7 +340,7 @@ def _series(wb, series, seats, names, codes):
         race = Race(series.key, _num(r["Round"], f"{at}, Round"), str(r["Track"]), _date(r["Date"], f"{at}, the race date"),
                     _num(r["Laps"], f"{at}, Laps"), status, _kind(str(r["Track"])))
         if race.done:
-            _read_results(wb, series, race, names, codes)
+            _read_results(wb, series, race, names, codes, warnings)
         races.append(race)
     if not drivers and any(r.done for r in races):
         raise CheckError(f"{tab} has completed races but no drivers.")
@@ -385,7 +391,8 @@ def build(season, history, matches):
     names = _Names(season, history)
     infos, codes = _teams()
     seats = _rosters(season, names, codes)
-    series = {k: _series(season, s, seats[k], names, codes) for k, s in config.SERIES.items()}
+    warnings = []
+    series = {k: _series(season, s, seats[k], names, codes, warnings) for k, s in config.SERIES.items()}
     order = {t.code: t for t in infos}
     grouped = {}
     for key in seats:
@@ -399,6 +406,6 @@ def build(season, history, matches):
             t = order.get(code)
             teams.append(Team(code, t.plate if t else code, t.name if t else code, t.color if t else "#c4c4c4", t.logo if t else "", grouped[code]))
     wins, champions = _history(history, names)
-    league = League(series, teams, wins, champions, {person(a): person(b) for a, b in matches.items()})
+    league = League(series, teams, wins, champions, {person(a): person(b) for a, b in matches.items()}, warnings)
     names.sweep(league, "checking")
     return league

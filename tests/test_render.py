@@ -126,3 +126,13 @@ def test_subline(league):
     assert render.subline(s) == "One points race is done."
     s.races.append(s.races[2])
     assert render.subline(s) == "2 points races are done, and Ace has won them all."
+
+
+def test_flagged_finish_has_no_points_and_no_page(tmp_path):
+    from test_read import flagged
+    wb = mw.season(); flagged(wb)
+    render.site(lg.build(wb, mw.history(), {}), tmp_path, "/", dt.datetime(2026, 12, 21, 20, tzinfo=dt.timezone.utc))
+    page = (tmp_path / "premier/r03/index.html").read_text()
+    row = page.split(">Gusst<")[1].split("</tr>")[0]
+    assert "–" in row and ">0<" not in row
+    assert not (tmp_path / "drivers/gusst").exists()

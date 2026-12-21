@@ -110,6 +110,8 @@ def _people(league):
             add(d.tag)["rows"][key] = d
         for r in s.races:
             for res in r.results:
+                if res.total is None:  # a misspelled gamertag shouldn't become a driver
+                    continue
                 add(res.tag)["races"].setdefault(key, []).append((r, res))
     for t in league.teams:
         for seat in t.seats:

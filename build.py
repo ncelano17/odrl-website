@@ -31,6 +31,8 @@ def main(argv=None):
         at = traceback.extract_tb(e.__traceback__)[-1]
         print(f"::error::Not updated, the last good site stays up. {type(e).__name__} in {Path(at.filename).name} line {at.lineno}")
         return 1
+    for w in data.warnings:
+        print(f"::warning::{w}")
     for k, s in data.series.items():
         top = max((d.points for d in s.drivers), default=0)
         print(f"{config.SERIES[k].name}: {len(s.drivers)} drivers, {sum(r.done for r in s.races)} completed races, "
