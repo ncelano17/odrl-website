@@ -16,6 +16,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      ready: ${{ steps.setup.outputs.ready }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -26,18 +28,27 @@ jobs:
       - name: Test
         if: github.event_name != 'schedule'
         run: pytest -q
+      - name: Check that both sheet links are set
+        id: setup
+        env:
+          SEASON: ${{ secrets.ODRL_SEASON_SHEET }}
+          HISTORY: ${{ secrets.ODRL_HISTORY_SHEET }}
+        run: |
+          if [ -n "$SEASON" ] && [ -n "$HISTORY" ]; then echo "ready=yes" >> "$GITHUB_OUTPUT"
+          else echo "::warning::Nothing published. Add the two sheet links first: see First-time setup in the README."; fi
       - name: Build from the league sheets
+        if: steps.setup.outputs.ready == 'yes'
         env:
           ODRL_SEASON_SHEET: ${{ secrets.ODRL_SEASON_SHEET }}
           ODRL_HISTORY_SHEET: ${{ secrets.ODRL_HISTORY_SHEET }}
         run: python build.py --out site --base-url "/${{ github.event.repository.name }}"
       - uses: actions/upload-pages-artifact@v4
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.setup.outputs.ready == 'yes'
         with:
           path: site
 
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.ready == 'yes'
     needs: build
     runs-on: ubuntu-latest
     permissions:
