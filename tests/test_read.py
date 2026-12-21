@@ -28,7 +28,7 @@ def test_race(league):
     assert b.total == 99  # kept as written, though the parts add up to 46
     assert g.is_sub and g.team == "ILM"
     assert (c.stage1, c.stage2) == (9, None)
-    assert r.stage_winners == ["Ace", "[SMS]Bolt"]
+    assert r.stage_winners == [(1, "Ace"), (2, "[SMS]Bolt")]
 
 
 def test_kinds(league):
@@ -72,3 +72,41 @@ def test_all_time_needs_confirmed_match(league):
 
 def test_average_finish_ignores_duels(league):
     assert league.average_finish("premier", "Cat") == 4.0
+
+
+def variant(change):
+    s = mw.season(); change(s)
+    return lg.build(s, mw.history(), {})
+
+
+def test_status_wording():
+    def change(s):
+        s["Premier Standings"]["S11"] = "completed "
+    assert variant(change).series["premier"].races[2].results
+
+
+def test_tbd_date():
+    def change(s):
+        s["Premier Standings"]["M12"] = "TBD"
+    assert variant(change).series["premier"].races[3].date is None
+
+
+def test_only_stage_two_scored():
+    def change(s):
+        s["Premier R03"]["B8"] = s["Premier R03"]["B9"] = None
+    assert variant(change).series["premier"].races[2].stage_winners == [(2, "[SMS]Bolt")]
+
+
+def test_owners_are_in_rank_order():
+    def change(s):
+        s["Premier Owner Standings"]["B8"], s["Premier Owner Standings"]["B9"] = 2, 1
+    assert [o.team for o in variant(change).series["premier"].owners] == ["ILM", "GRM"]
+
+
+def test_whole_numbers_written_as_decimals():
+    """Google writes 24 as 24.0 in its Excel files."""
+    def change(s):
+        s["Team Rosters "]["F10"] = 24.0
+        s["Team Rosters "]["C10"] = 715.0
+    lgx = variant(change)
+    assert lgx.series["premier"].drivers[1].car == "24" and lgx.series["premier"].drivers[1].team == "Seven One Five"

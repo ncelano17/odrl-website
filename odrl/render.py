@@ -115,7 +115,7 @@ def _people(league):
         for seat in t.seats:
             add(seat.tag)["seats"][seat.series] = (t, seat)
     taken = {}
-    for p in people.values():
+    for p in sorted(people.values(), key=lambda p: (person(p["tag"]), p["tag"])):
         p["slug"] = slug(p["tag"], taken)
         p["all_time"] = league.all_time(p["tag"])
     return people

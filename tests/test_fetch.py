@@ -9,9 +9,14 @@ def reply(data):
     return lambda req, timeout: io.BytesIO(data)
 
 
-def test_start_times():
-    got = {k: s.start for k, s in config.SERIES.items()}
-    assert got == {"premier": dt.time(21), "nxt": dt.time(21, 15), "trucks": dt.time(23), "gn": dt.time(21, 20)}
+def test_real_settings_are_usable():
+    from conftest import REAL
+    assert all(isinstance(s.start, dt.time) for s in REAL["SERIES"].values())
+    logos = config.ROOT / "odrl/static/logos"
+    for t in REAL["teams"]():
+        assert t.color.startswith("#") and len(t.color) == 7, f"{t.code}: the color should look like #bbdefb"
+        assert not t.logo or (logos / t.logo).exists(), f"{t.code}: {t.logo} is not in odrl/static/logos"
+    assert config.name_matches()
 
 
 def test_reads_workbook():

@@ -45,6 +45,15 @@ def test_slug_collisions():
     assert len({render.slug(t, taken) for t in ["[SMS]Erehart", "SMS Erehart", "!!!", "???"]}) == 4
 
 
+def test_addresses_do_not_depend_on_standings_order(tmp_path):
+    got = []
+    for order in (["[SMS]Zed", "SMS Zed"], ["SMS Zed", "[SMS]Zed"]):
+        wb = mw.season()
+        wb["Premier Standings"]["B9"], wb["Premier Standings"]["B10"] = order
+        got.append({p["tag"]: p["slug"] for p in render._people(lg.build(wb, mw.history(), {})).values()})
+    assert got[0] == got[1]
+
+
 def test_odd_gamertags_are_escaped(tmp_path):
     wb = mw.season()
     wb["Premier Standings"]["B9"] = "<b>x</b>"

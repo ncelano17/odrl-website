@@ -1,7 +1,7 @@
 """Turn the two workbooks into plain data, and refuse to if something looks wrong."""
 import datetime as dt
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields, is_dataclass
 
 from . import config, tables
 
@@ -156,6 +156,8 @@ def _num(v, where):
 def _date(v, where):
     if v is None:
         return None
+    if str(v).casefold() in ("tbd", "tba"):
+        return None
     if isinstance(v, dt.datetime):
         return v.date()
     if isinstance(v, dt.date):
@@ -170,15 +172,10 @@ class _Names:
     """Real names from the sheets, kept in memory only to make sure none is shown."""
 
     def __init__(self, season, history):
-        pairs = []
-        for ws in season.worksheets:
-            title = ws.title.strip()
-            if title == "Team Rosters":
-                pairs += self._pairs(ws, "Driver's Name", "Driver's Gamertag")
-            elif title == "Drivers":
-                pairs += self._pairs(ws, "Driver name", "Gamertag")
-        for ws in history.worksheets:
-            pairs += self._pairs(ws, "Name", "Gamertag")
+        # one pair of columns per series, or the check would quietly miss people
+        pairs = [*self._pairs(tables.tab(season, "Team Rosters"), "Driver's Name", "Driver's Gamertag", len(config.SERIES)),
+                 *self._pairs(tables.tab(season, "Drivers"), "Driver name", "Gamertag", len(config.SERIES)),
+                 *self._pairs(tables.tab(history, "All Time Wins List"), "Name", "Gamertag", 1)]
         same = {self.norm(n) for n, t in pairs if self.norm(n) == self.norm(t)}
         self.banned = {self.norm(n) for n, _ in pairs if " " in self.norm(n)} - same
 
@@ -187,24 +184,43 @@ class _Names:
         return re.sub(r"\s+", " ", re.sub(r"[.,]", " ", str(v or ""))).strip().casefold()
 
     @classmethod
-    def _pairs(cls, ws, name, tag):
+    def _pairs(cls, ws, name, tag, expected):
         """Every name under a `name` header, with the gamertag on its row."""
-        cols, out = {}, []
+        cols, out, found = {}, [], 0
         for row in ws.iter_rows():
             text = {c.column: cls.norm(c.value) for c in row if isinstance(c.value, str)}
             names = [c for c, v in text.items() if v == name.casefold()]
-            if names:
-                tags = [c for c, v in text.items() if v == tag.casefold()]
-                cols = {n: min(tags, key=lambda t: abs(t - n)) for n in names} if tags else {}
+            tags = [c for c, v in text.items() if v == tag.casefold()]
+            if names and len(names) == len(tags):
+                cols = {n: min(tags, key=lambda t: abs(t - n)) for n in names}
+                found += len(names)
                 continue
             for n, t in cols.items():
                 out.append((ws.cell(row[0].row, n).value, ws.cell(row[0].row, t).value))
+        if found != expected:
+            raise CheckError(f"The tab '{ws.title.strip()}' should have {expected} '{name}' and '{tag}' column pairs. "
+                             "Without them, real names can't be kept off the site.")
         return out
 
     def check(self, tag, where):
         if self.norm(tag) in self.banned:
             raise CheckError(f"{where} has a driver's real name where a gamertag belongs.")
         return str(tag)
+
+    def sweep(self, value, where):
+        """A last look at everything about to be shown."""
+        if isinstance(value, str):
+            if self.norm(value) in self.banned:
+                raise CheckError(f"A driver's real name was about to be shown ({where}).")
+        elif is_dataclass(value):
+            for f in fields(value):
+                self.sweep(getattr(value, f.name), f"{where}, {type(value).__name__} {f.name}")
+        elif isinstance(value, dict):
+            for k, v in value.items():
+                self.sweep(v, f"{where} {k}" if isinstance(k, str) and k in config.SERIES else where)
+        elif isinstance(value, (list, tuple)):
+            for v in value:
+                self.sweep(v, where)
 
 
 def _teams():
@@ -252,7 +268,10 @@ def _read_results(wb, series, race, names, codes):
     pos = "Position" if series.has_stages else "Finish"
     cols = [pos, "Race Results", "Race pts", "Total pts", "Team", "Entry type", "Sub team"]
     cols += ["Stage 1 Results", "Stage 1 pts", "Stage 2 Results", "Stage 2 pts"] if series.has_stages else ["Fastest lap driver"]
-    rows = [r for r in tables.read(ws, cols, pos, until=ws.max_row + 1)]
+    for r in tables.read(ws, cols, "Race Results", until=ws.max_row + 1):
+        if None in (r[pos], r["Race pts"], r["Total pts"]):
+            raise CheckError(f"{tab}, row {r['row']}, has a finisher with a blank position or points.")
+    rows = tables.read(ws, cols, pos, until=ws.max_row + 1)
     stage = [{}, {}]
     if series.has_stages:
         for n in (1, 2):
@@ -260,7 +279,7 @@ def _read_results(wb, series, race, names, codes):
                 if r[f"Stage {n} Results"] is not None:
                     tag = names.check(r[f"Stage {n} Results"], f"{tab}, row {r['row']}")
                     stage[n - 1][person(tag)] = (tag, _num(r[f"Stage {n} pts"], f"{tab}, row {r['row']}, Stage {n} pts"))
-        race.stage_winners = [next(iter(s.values()))[0] for s in stage if s]
+        race.stage_winners = [(n, next(iter(s.values()))[0]) for n, s in enumerate(stage, 1) if s]
         race.pole = names.check(tables.label(ws, "Pole sitter"), f"{tab}, Pole sitter")
         race.fastest_lap = names.check(tables.label(ws, "Fastest lap"), f"{tab}, Fastest lap")
     else:
@@ -298,10 +317,20 @@ def _series(wb, series, seats, names, codes):
                               n["Starts"] or 0, n["Points"] or 0, n["Wins"] or 0, n["Top 5s"] or 0, n["Top 10s"] or 0,
                               n.get("Playoff Points"), n.get("Stage Wins")))
     races = []
-    for r in tables.read(ws, ["Round", "Track", "Date", "Laps", "Race status"], "Track"):
+    blank = None
+    for r in tables.read(ws, ["Round", "Track", "Date", "Laps", "Race status"], "Round"):
         at = f"{tab}, row {r['row']}"
+        status = str(r["Race status"] or "Pending")
+        status = {"complete": "Complete", "completed": "Complete", "pending": "Pending"}.get(status.casefold(), status)
+        if r["Track"] is None:
+            if status == "Complete":
+                raise CheckError(f"{at} is a completed race with no track.")
+            blank = blank or at
+            continue
+        if blank:
+            raise CheckError(f"{blank} has a blank Track in the middle of the schedule.")
         race = Race(series.key, _num(r["Round"], f"{at}, Round"), str(r["Track"]), _date(r["Date"], f"{at}, the race date"),
-                    _num(r["Laps"], f"{at}, Laps"), str(r["Race status"] or "Pending"), _kind(str(r["Track"])))
+                    _num(r["Laps"], f"{at}, Laps"), status, _kind(str(r["Track"])))
         if race.done:
             _read_results(wb, series, race, names, codes)
         races.append(race)
@@ -311,14 +340,17 @@ def _series(wb, series, seats, names, codes):
     otab = f"{series.name} Owner Standings"
     ows = tables.tab(wb, otab)
     owners = []
-    for r in tables.read(ows, ["Owner", "Rank", "Starts", "Points", "Wins"], "Owner"):
+    for r in tables.read(ows, ["Owner", "Rank", "Starts", "Points", "Wins"], "Owner", within=7):
         at = f"{otab}, row {r['row']}"
-        code = _owner_name(series, r["Owner"], codes)
+        code = _owner_name(series, names.check(r["Owner"], at), codes)
         owners.append(Owner(_num(r["Rank"], f"{at}, Rank"), code if series.key == "gn" else str(r["Owner"]), code,
                             _num(r["Starts"], f"{at}, Starts") or 0, _num(r["Points"], f"{at}, Points") or 0, _num(r["Wins"], f"{at}, Wins") or 0))
+    owners.sort(key=lambda o: (o.rank is None, o.rank or 0))
+    if not owners and any(r.done for r in races):
+        raise CheckError(f"{otab} is empty although races are complete.")
     pens = []
     for sheet, t, who in ((ws, tab, "Driver"), (ows, otab, "Owner")):
-        for r in tables.read(sheet, [who, "Round", "Points Deducted"], who):
+        for r in tables.read(sheet, [who, "Round", "Points Deducted"], who, within=3):
             at = f"{t}, penalties, row {r['row']}"
             name = names.check(r[who], at) if who == "Driver" else _owner_name(series, r[who], codes)
             points = _num(r["Points Deducted"], f"{at}, Points Deducted")
@@ -365,4 +397,6 @@ def build(season, history, matches):
             t = order.get(code)
             teams.append(Team(code, t.plate if t else code, t.name if t else code, t.color if t else "#c4c4c4", t.logo if t else "", grouped[code]))
     wins, champions = _history(history, names)
-    return League(series, teams, wins, champions, {person(a): person(b) for a, b in matches.items()})
+    league = League(series, teams, wins, champions, {person(a): person(b) for a, b in matches.items()})
+    names.sweep(league, "checking")
+    return league

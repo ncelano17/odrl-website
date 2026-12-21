@@ -37,6 +37,10 @@ def season():
             put(ros, r + 2 + i, 1, row or [])
         r += len(rows) + 6
 
+    dr = wb.create_sheet("Drivers")
+    put(dr, 5, 1, ["Gamertag", "Driver name", None] * 4)
+    put(dr, 6, 1, ["Ace", "Pat Q", None, "Ace", "Pat Q", None, "Cat", "Cat", None, "ace", "Val Roe"])
+
     def standings(name, cols, top, drivers, sched, pens):
         ws = wb.create_sheet(f"{name} Standings")
         ws.cell(2, 1, f"{name} Series standings")
@@ -46,10 +50,10 @@ def season():
         for i, s in enumerate(sched):
             put(ws, top + 1 + i, len(cols) + 1, s)
         p = top + len(sched) + 3
-        put(ws, p, len(cols) + 1, ["Penalties"])
-        put(ws, p + 1, len(cols) + 1, ["Driver", "Round", "Points Deducted", "Reason"])
+        put(ws, p, len(cols) + 2, ["Penalties"])
+        put(ws, p + 1, len(cols) + 2, ["Driver", "Round", "Points Deducted", "Reason"])
         for i, x in enumerate(pens):
-            put(ws, p + 2 + i, len(cols) + 1, x)
+            put(ws, p + 2 + i, len(cols) + 2, x)
 
     def owners(name, rows, pens=()):
         ws = wb.create_sheet(f"{name} Owner Standings")
@@ -63,7 +67,7 @@ def season():
         ws = wb.create_sheet(tab)
         put(ws, 3, 1, ["Dashboard", None, "Track", track])
         put(ws, 4, 1, ["Race status", status])
-        if pole or fast:
+        if cols is RACE:
             put(ws, 4, 6, ["Pole sitter", pole])
             put(ws, 5, 6, ["Fastest lap", fast])
         put(ws, 7, 1, cols)

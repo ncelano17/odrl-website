@@ -11,7 +11,7 @@ def ws():
 
 def test_two_tables_side_by_side(ws):
     assert [r["Driver"] for r in tables.read(ws, ["Rank", "Driver", "Points"], key="Driver")] == ["Ace", "[SMS]Bolt", "Cat", "Dot", "Nick Z"]
-    assert len(tables.read(ws, ["Round", "Track", "Race status"], key="Track")) == 4
+    assert len(tables.read(ws, ["Round", "Track", "Race status"], key="Round")) == 5
 
 
 def test_same_header_twice_picks_the_closest_set():
@@ -42,7 +42,8 @@ def test_label():
     ws = mw.season()["Premier R03"]
     assert tables.label(ws, "Race status") == "Complete"
     assert tables.label(ws, "Pole sitter") == "Ace"
-    assert tables.label(mw.season()["Premier R02"], "Pole sitter") == ""
+    with pytest.raises(tables.LayoutError, match="Pole sitter"):
+        tables.label(mw.season()["Trucks Standings"], "Pole sitter")
 
 
 def test_leading_zeros_from_number_format():

@@ -9,7 +9,7 @@
 <p class="intro">{{ info.name }}, round {{ r.round }}{% if r.date %}, {{ r.date|day }}{% endif %}. {{ r.track }}{% if r.laps %}, {{ r.laps }} laps{% endif %}.</p>
 <div class="facts">
 <div><div>Winner</div><b>{{ m.driver(win) }}</b></div>
-{% for w in r.stage_winners %}<div><div>Stage {{ loop.index }}</div><b>{{ m.driver(w) }}</b></div>{% endfor %}
+{% for n, w in r.stage_winners %}<div><div>Stage {{ n }}</div><b>{{ m.driver(w) }}</b></div>{% endfor %}
 {% if r.pole %}<div><div>Pole</div><b>{{ m.driver(r.pole) }}</b></div>{% endif %}
 {% if r.fastest_lap %}<div><div>Fastest lap</div><b>{{ m.driver(r.fastest_lap) }}</b></div>{% endif %}
 </div>
