@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block body %}
+<section class="hero"><div class="wrap"><h1>{{ head }}</h1></div></section>
+<main class="wrap stack">
+<section>
+<h2>All-time wins</h2>
+<div class="scroll"><table style="min-width: 860px">
+{% set cols = wins[0].by_series if wins else {} %}
+<thead><tr><th scope="col">Driver</th><th scope="col" class="n">Wins</th><th scope="col" class="gauge"><span class="vh">Share of the record</span></th>{% for c in cols %}<th scope="col" class="n">{{ c }}</th>{% endfor %}</tr></thead>
+<tbody>
+{% for w in wins %}
+<tr><th scope="row">{{ w.tag }}</th><td class="n strong">{{ w.wins }}</td><td class="gauge"><div class="tach"><i style="width: {{ '%.1f'|format(100 - 100 * w.wins / (wins[0].wins or 1)) }}%"></i></div></td>{% for v in w.by_series.values() %}<td class="n">{{ v or '' }}</td>{% endfor %}</tr>
+{% endfor %}
+</tbody></table></div>
+</section>
+<section>
+<h2>Champions</h2>
+<div class="scroll"><table style="min-width: 560px">
+<thead><tr><th scope="col">Series</th><th scope="col">Season</th><th scope="col">Driver</th><th scope="col">Owners' champion</th></tr></thead>
+<tbody>
+{% for c in league.champions|reverse %}
+<tr><td>{{ c.series }}</td><td>{{ c.season }}</td><th scope="row">{{ c.driver }}</th><td>{{ c.owner if c.owner != 'N/A' else ''|dash }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+</section>
+</main>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "base.html" as m with context %}
+{% set win = r.results[0].tag %}
+{% block title %}{{ info.name }} at {{ r.track|short }}{% endblock %}
+{% block body %}
+<section class="hero"><div class="wrap">
+<a class="back" href="{{ base }}{{ info.key }}/">Back to {{ info.name }}</a>
+<h1>{{ win }} wins {{ 'at ' if r.kind == 'race' else 'the ' }}{{ r.track|short }}</h1>
+<p class="intro">{{ info.name }}, round {{ r.round }}{% if r.date %}, {{ r.date|day }}{% endif %}. {{ r.track }}{% if r.laps %}, {{ r.laps }} laps{% endif %}.</p>
+<div class="facts">
+<div><div>Winner</div><b>{{ m.driver(win) }}</b></div>
+{% for w in r.stage_winners %}<div><div>Stage {{ loop.index }}</div><b>{{ m.driver(w) }}</b></div>{% endfor %}
+{% if r.pole %}<div><div>Pole</div><b>{{ m.driver(r.pole) }}</b></div>{% endif %}
+{% if r.fastest_lap %}<div><div>Fastest lap</div><b>{{ m.driver(r.fastest_lap) }}</b></div>{% endif %}
+</div>
+</div></section>
+<main class="wrap">
+<h2>Race results</h2>
+<div class="scroll"><table style="min-width: {{ 660 if info.has_stages else 480 }}px">
+<thead><tr><th scope="col">Finish</th><th scope="col">Driver</th><th scope="col" class="n">Points</th><th scope="col" class="gap">{{ 'Team' if info.has_stages else 'Make' }}</th>{% if info.has_stages %}<th scope="col" class="n">Stage 1</th><th scope="col" class="n">Stage 2</th>{% endif %}<th scope="col" class="n">Race</th></tr></thead>
+<tbody>
+{% for x in r.results %}
+<tr><td>{{ x.pos }}</td><th scope="row">{{ m.driver(x.tag) }}{% if x.is_sub %} <small>Substitute</small>{% endif %}</th><td class="n strong">{{ x.total|num }}</td><td class="gap">{{ m.team(x.team) }}</td>{% if info.has_stages %}<td class="n">{{ x.stage1 or '' }}</td><td class="n">{{ x.stage2 or '' }}</td>{% endif %}<td class="n">{{ x.race_points|num }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+<p class="note">{% if info.has_stages %}Stage columns show points earned. {% endif %}{% if r.results|selectattr('is_sub')|list %}A substitute's points go to the team owner only. {% endif %}Points are as recorded by the league, including any bonus for the fastest lap.</p>
+</main>
+{% endblock %}

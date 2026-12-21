@@ -1,5 +1,5 @@
 openpyxl==3.1.5
 Jinja2==3.1.6
-tzdata
-pytest
-playwright
+tzdata==2025.2
+pytest==8.4.2
+playwright==1.55.0

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Teams{% endblock %}
+{% block body %}
+<section class="hero"><div class="wrap stack">
+<div><h1>Meet the teams</h1>
+<p class="intro">Teams run cars in Premier, NXT and Trucks. Pick one to see its drivers, their numbers and their stats.</p></div>
+<div class="teams">
+{% for t, line in cards %}
+<a href="{{ base }}teams/{{ team_slug[t.code] }}/">
+{% if t.logo %}<span class="plate pic"><img src="{{ base }}static/logos/{{ t.logo }}" alt=""></span>{% else %}<span class="plate" style="background: {{ t.color }}" aria-hidden="true">{{ t.plate }}</span>{% endif %}
+<strong>{{ t.name }}</strong><small>{{ line }}</small></a>
+{% endfor %}
+</div>
+<p class="note">Grand National drivers race for a manufacturer instead of a team, so they are on the <a href="{{ base }}gn/">Grand National page</a>.</p>
+</div></section>
+{% endblock %}

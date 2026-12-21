@@ -1,0 +1,200 @@
+"""Write the website's pages."""
+import datetime as dt
+import json
+import re
+import shutil
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from jinja2 import Environment, FileSystemLoader, StrictUndefined
+
+from . import config
+from .league import person
+
+ET = ZoneInfo("America/New_York")
+HERE = Path(__file__).parent
+DASH = "\N{EN DASH}"
+
+
+def slug(tag, taken):
+    """An address for a gamertag. `taken` maps addresses already used."""
+    base = re.sub(r"[^a-z0-9]+", "-", tag.casefold()).strip("-") or "driver"
+    s, n = base, 1
+    while s in taken:
+        n += 1
+        s = f"{base}-{n}"
+    taken[s] = tag
+    return s
+
+
+def day(d, weekday=False):
+    return f"{d:%A, }" * weekday + f"{d:%B} {d.day}" + ("" if weekday else f", {d.year}")
+
+
+def clock(t):
+    return f"{t.hour % 12 or 12}:{t:%M %p}"
+
+
+def num(v):
+    return DASH if v is None else f"{v:,.2f}" if isinstance(v, float) else str(v)
+
+
+def nth(n):
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+def many(n, word):
+    return f"{n} {word}{'' if n == 1 else 's'}"
+
+
+def short(track):
+    """'Nashville Superspeedway' to 'Nashville'."""
+    t = track
+    while (n := re.sub(r"\s+(\(.*\)|International|Motor|Speedway|Superspeedway|Raceway)$", "", t)) != t:
+        t = n
+    return t
+
+
+def points_races(s):
+    return [r for r in s.races if r.done and r.kind == "race"]
+
+
+def headline(s):
+    name = config.SERIES[s.key].name
+    ranked = [d for d in s.drivers if d.rank is not None and d.points]
+    if not points_races(s) or not ranked:
+        return f"{name} has not raced yet"
+    top = [d.tag for d in ranked if d.points == ranked[0].points]
+    if len(top) > 1:
+        who = " and ".join([", ".join(top[:-1]), top[-1]]) if len(top) < 4 else f"{len(top)} drivers"
+        return f"{who} are tied on {num(ranked[0].points)} points"
+    if len(ranked) == 1:
+        return f"{top[0]} leads"
+    gap = ranked[0].points - ranked[1].points
+    return f"{top[0]} leads by {num(gap)} {'point' if gap == 1 else 'points'}"
+
+
+def subline(s):
+    done = points_races(s)
+    if not done:
+        return "Standings appear here after the first race."
+    winners = {person(r.results[0].tag) for r in done}
+    return f"{many(len(done), 'points race')} done, with {many(len(winners), 'different winner')}." if len(done) > 1 else "One points race is done."
+
+
+def upcoming(series, races, now):
+    out = []
+    for r in races:
+        if r.done or r.date is None:
+            continue
+        at = dt.datetime.combine(r.date, series.start, ET)
+        if at + dt.timedelta(hours=3) > now:
+            out.append({"track": short(r.track), "when": f"{day(at, True)}, {clock(at)} ET",
+                        "starts_at": at.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")})
+    return sorted(out, key=lambda x: x["starts_at"])
+
+
+def _people(league):
+    """Everyone with a standing, a seat or a result, keyed by person()."""
+    people = {}
+
+    def add(tag):
+        return people.setdefault(person(tag), {"tag": tag, "rows": {}, "seats": {}, "races": {}})
+
+    for key, s in league.series.items():
+        for d in s.drivers:
+            add(d.tag)["rows"][key] = d
+        for r in s.races:
+            for res in r.results:
+                add(res.tag)["races"].setdefault(key, []).append((r, res))
+    for t in league.teams:
+        for seat in t.seats:
+            add(seat.tag)["seats"][seat.series] = (t, seat)
+    taken = {}
+    for p in people.values():
+        p["slug"] = slug(p["tag"], taken)
+        p["all_time"] = league.all_time(p["tag"])
+    return people
+
+
+def site(league, out, base, now):
+    out = Path(out)
+    people = _people(league)
+    taken = {}
+    team_slug = {t.code: slug(t.code, taken) for t in league.teams}
+    env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=True, undefined=StrictUndefined,
+                      trim_blocks=True, lstrip_blocks=True)
+    env.filters.update(num=num, nth=nth, short=short, day=day, dash=lambda v: DASH if v in (None, "") else v)
+    now = now.astimezone(ET)
+
+    def driver_url(tag):
+        return f"{base}drivers/{people[person(tag)]['slug']}/"
+
+    env.globals.update(
+        base=base, config=config, league=league, series=config.SERIES, team_slug=team_slug, many=many,
+        updated=f"{day(now)}, {clock(now)} ET", known=lambda tag: person(tag) in people, driver_url=driver_url,
+        series_nav=[(f"{base}{k}/", s.name, k) for k, s in config.SERIES.items()])
+
+    def page(path, template, **data):
+        f = out / path / "index.html" if not path.endswith(".html") else out / path
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(env.get_template(template).render(**data), encoding="utf-8")
+
+    shutil.copytree(HERE / "static", out / "static", dirs_exist_ok=True)
+    (out / ".nojekyll").touch()
+
+    next_races = {k: upcoming(config.SERIES[k], s.races, now) for k, s in league.series.items()}
+    clocks = sorted(config.SERIES.values(), key=lambda s: next_races[s.key][0]["starts_at"] if next_races[s.key] else "9")
+    board = []
+    for k, s in league.series.items():
+        done = points_races(s)
+        ranked = [d for d in s.drivers if d.rank is not None]
+        board.append({"s": config.SERIES[k], "leader": ranked[0] if done and ranked else None, "last": done[-1] if done else None,
+                      "owner": s.owners[0] if done and s.owners else None, "drivers": sum(d.starts > 0 for d in s.drivers)})
+    page("", "home.html", nav="home", clocks=clocks, next_races=next_races, clock_json=json.dumps, board=board)
+
+    for k, s in league.series.items():
+        info, done = config.SERIES[k], points_races(s)
+        lead = max((d.points for d in s.drivers), default=0)
+        best = max((o.points for o in s.owners), default=0)
+        page(k, "series.html", nav=k, info=info, s=s, headline=headline(s), subline=subline(s), last=done[-1] if done else None,
+             next=next_races[k][0] if next_races[k] else None, lead=lead, best=best)
+        for r in s.races:
+            if r.done:
+                page(f"{k}/r{r.round:02d}", "race.html", nav=k, info=info, r=r)
+
+    for p in people.values():
+        main = next((x for x in p["rows"].values() if x.car), None)
+        colour = next((t.color for t, _ in p["seats"].values()), "#e5e147")
+        page(f"drivers/{p['slug']}", "driver.html", nav="", p=p, main=main, colour=colour,
+             average={k: league.average_finish(k, p["tag"]) for k in p["rows"]})
+
+    cards = []
+    for t in league.teams:
+        squads, places = [], []
+        for k, s in league.series.items():
+            seats = [(x, people[person(x.tag)]) for x in t.seats if x.series == k]
+            if seats:
+                seats.sort(key=lambda x: -(x[1]["rows"][k].points if k in x[1]["rows"] else 0))
+                squads.append((config.SERIES[k], seats))
+            for o in s.owners:
+                if o.team == t.code and k != "gn":
+                    places.append((config.SERIES[k], o, len(s.owners)))
+        wins = sum(p["rows"][info.key].wins for info, seats in squads for _, p in seats if info.key in p["rows"])
+        count = len({person(x.tag) for x in t.seats})
+        line = f"{many(count, 'driver')}, {many(wins, 'win') if wins else 'no wins yet'} in Season {config.SEASON}"
+        cards.append((t, line))
+        page(f"teams/{team_slug[t.code]}", "team.html", nav="teams", t=t, line=line, squads=squads, places=places)
+    page("teams", "teams.html", nav="teams", cards=cards)
+
+    ranked = sorted(league.wins, key=lambda w: -w.wins)
+    if not ranked:
+        head = "League history"
+    elif len(ranked) > 1 and ranked[0].wins == ranked[1].wins:
+        head = f"{ranked[0].wins} wins is the record"
+    else:
+        ahead = ranked[0].wins - ranked[1].wins if len(ranked) > 1 else ranked[0].wins
+        head = f"{ranked[0].tag} has {many(ranked[0].wins, 'win')}, {ahead} more than anyone else"
+    page("history", "history.html", nav="history", head=head, wins=ranked)
+    page("404.html", "404.html", nav="")
+

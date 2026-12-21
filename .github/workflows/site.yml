@@ -1,0 +1,53 @@
+name: Update the website
+
+on:
+  schedule:
+    - cron: "13,43 * * * *"
+  workflow_dispatch:
+  push:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Test
+        if: github.event_name != 'schedule'
+        run: |
+          playwright install --with-deps chromium
+          pytest -q
+      - name: Build from the league sheets
+        env:
+          ODRL_SEASON_SHEET: ${{ secrets.ODRL_SEASON_SHEET }}
+          ODRL_HISTORY_SHEET: ${{ secrets.ODRL_HISTORY_SHEET }}
+        run: python build.py --out site --base-url "/${{ github.event.repository.name }}"
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: site
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

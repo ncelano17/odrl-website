@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "base.html" as m with context %}
+{% block title %}{{ t.name }}{% endblock %}
+{% block body %}
+<section class="hero"><div class="wrap">
+<a class="back" href="{{ base }}teams/">All teams</a>
+<div class="who">
+{% if t.logo %}<span class="plate pic big"><img src="{{ base }}static/logos/{{ t.logo }}" alt="{{ t.name }} logo"></span>{% else %}<span class="plate big" style="background: {{ t.color }}" aria-hidden="true">{{ t.plate }}</span>{% endif %}
+<div><h1>{{ t.name }}</h1><p class="intro">{{ line }}</p></div>
+</div>
+<div class="facts">
+{% for s, o, total in places %}<div style="border-color: {{ t.color }}"><div>{{ s.name }} owner points</div><b>{% if o.rank %}{{ o.rank|nth }} of {{ total }}{% else %}{{ ''|dash }}{% endif %}</b><div>{{ '%.2f'|format(o.points) }} points</div></div>{% endfor %}
+</div>
+</div></section>
+<main class="wrap stack">
+{% for s, seats in squads %}
+<section>
+<h2>{{ s.name }} drivers</h2>
+<div class="scroll"><table class="fixed" style="min-width: 700px">
+<thead><tr><th scope="col" style="width: 8%">Car</th><th scope="col" style="width: 25%">Driver</th><th scope="col" class="n">Points</th><th scope="col" class="n">Wins</th><th scope="col" class="n" style="width: 16%">All-time wins</th><th scope="col" class="n">Starts</th><th scope="col" class="n">Top 5s</th><th scope="col" class="n">Top 10s</th></tr></thead>
+<tbody>
+{% for seat, p in seats %}
+{% set d = p.rows.get(s.key) %}
+<tr><td class="car" style="color: {{ t.color }}">{{ seat.car }}</td><th scope="row">{{ m.driver(seat.tag) }}{% if seat.kind != 'driver' %} <small>{{ seat.kind|capitalize }}</small>{% endif %}</th><td class="n strong">{{ (d.points if d else 0)|num }}</td><td class="n">{{ d.wins if d else 0 }}</td><td class="n">{{ p.all_time|num }}</td><td class="n">{{ d.starts if d else 0 }}</td><td class="n">{{ d.top5 if d else 0 }}</td><td class="n">{{ d.top10 if d else 0 }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+</section>
+{% endfor %}
+<p class="note">All-time wins come from the <a href="{{ base }}history/">league list</a> and cover every ODRL series. A dash means no wins are matched to that gamertag.</p>
+</main>
+{% endblock %}

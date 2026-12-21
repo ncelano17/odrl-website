@@ -1,0 +1,112 @@
+import datetime as dt
+import re
+from html.parser import HTMLParser
+from zoneinfo import ZoneInfo
+import pytest
+import make_workbook as mw
+from odrl import config, league as lg, render
+
+NOW = dt.datetime(2026, 12, 21, 18, 0, tzinfo=ZoneInfo("America/New_York"))
+
+
+@pytest.fixture
+def site(league, tmp_path):
+    render.site(league, tmp_path, "/odrl/", NOW)
+    return tmp_path
+
+
+def text(site, page):
+    raw = (site / page).read_text(encoding="utf-8")
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style)\b.*?</\1>", "", raw, flags=re.S)))
+
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__(); self.found = []
+    def handle_starttag(self, tag, attrs):
+        self.found += [v for k, v in attrs if k in ("href", "src")]
+
+
+def test_every_link_resolves(site):
+    pages = list(site.rglob("*.html"))
+    assert len(pages) > 15
+    for p in pages:
+        links = Links(); links.feed(p.read_text(encoding="utf-8"))
+        for link in links.found:
+            if link.startswith(("https://", "#")):
+                continue
+            assert link.startswith("/odrl/"), (p, link)
+            t = site / link.split("#")[0].removeprefix("/odrl/")
+            assert (t / "index.html").exists() if link.split("#")[0].endswith("/") else t.exists(), (p, link)
+
+
+def test_slug_collisions():
+    taken = {}
+    assert len({render.slug(t, taken) for t in ["[SMS]Erehart", "SMS Erehart", "!!!", "???"]}) == 4
+
+
+def test_odd_gamertags_are_escaped(tmp_path):
+    wb = mw.season()
+    wb["Premier Standings"]["B9"] = "<b>x</b>"
+    render.site(lg.build(wb, mw.history(), {}), tmp_path, "/", NOW)
+    raw = (tmp_path / "premier/index.html").read_text()
+    assert "&lt;b&gt;x&lt;/b&gt;" in raw and "<b>x</b>" not in raw
+
+
+def test_standings_show_every_driver(site):
+    t = text(site, "premier/index.html")
+    assert all(x in t for x in ["Ace", "[SMS]Bolt", "Cat", "Dot", "Nick Z"])
+    assert "Ace leads by 20 points" in t
+
+
+def test_series_page_links_done_races_and_shows_penalties(site):
+    raw = (site / "premier/index.html").read_text()
+    assert "/odrl/premier/r03/" in raw and "/odrl/premier/r04/" not in raw
+    assert "Points penalties" in raw
+
+
+def test_tie_and_no_races(league):
+    s = league.series["premier"]
+    s.drivers[1].points = 63
+    assert render.headline(s) == "Ace and [SMS]Bolt are tied on 63 points"
+    s.drivers[1].points = 62
+    assert render.headline(s) == "Ace leads by 1 point"
+    assert render.headline(league.series["trucks"]) == "Trucks has not raced yet"
+
+
+def test_race_page(site):
+    t = text(site, "premier/r03/index.html")
+    assert "Ace wins at Nashville" in t and "Pole Ace" in t and "Substitute" in t
+    assert "Stage" not in text(site, "gn/r01/index.html")
+
+
+def test_driver_page_covers_every_series(site):
+    t = text(site, "drivers/ace/index.html")
+    assert "Premier" in t and "NXT" in t and "Grand National" in t and "12" in t
+    assert (site / "drivers/guest/index.html").exists()
+
+
+def test_teams(site):
+    t = text(site, "teams/index.html")
+    assert "Iron Legion Motorsports" in t and "New Team" in t
+    t = text(site, "teams/ilm/index.html")
+    assert "Affiliate" in t and "Substitute" in t and "Dot" in t and "2nd of 2" in t
+    assert "\N{EN DASH}" in t
+
+
+def test_preview_banner(site, league, tmp_path, monkeypatch):
+    assert 'content="noindex"' in (site / "index.html").read_text() and "Preview" in text(site, "index.html")
+    monkeypatch.setattr(config, "PREVIEW", False)
+    render.site(league, tmp_path / "b", "/", NOW)
+    raw = (tmp_path / "b/index.html").read_text()
+    assert "noindex" not in raw and "Preview" not in raw
+
+
+def test_footer_and_join(site):
+    assert "December 21, 2026, 6:00 PM ET" in text(site, "index.html")
+    assert config.JOIN_LINK in (site / "index.html").read_text()
+
+
+def test_history(site):
+    t = text(site, "history/index.html")
+    assert "xAcex has 12 wins, 9 more than anyone else" in t and "Catty1" in t

@@ -1,0 +1,38 @@
+{% macro driver(tag) %}{% if known(tag) %}<a href="{{ driver_url(tag) }}">{{ tag }}</a>{% else %}{{ tag }}{% endif %}{% endmacro %}
+{% macro team(code) %}{% if code in team_slug %}<a href="{{ base }}teams/{{ team_slug[code] }}/">{{ code }}</a>{% else %}{{ code|dash }}{% endif %}{% endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% if config.PREVIEW %}
+<meta name="robots" content="noindex">
+{% endif %}
+<title>{% block title %}{% endblock %} | OverDrive Racing League</title>
+<meta name="description" content="Season {{ config.SEASON }} standings, schedules, results and teams for the OverDrive Racing League.">
+<link rel="icon" href="{{ base }}static/logos/league.webp">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:ital,wght@0,700;0,800;1,800&amp;family=Saira:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="{{ base }}static/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+{% if config.PREVIEW %}
+<p class="preview">Preview: the league is still checking these numbers.</p>
+{% endif %}
+<header>
+<div class="wrap top">
+<a href="{{ base }}" class="brand"><img src="{{ base }}static/logos/league.webp" alt="Over Drive Racing League home" width="140" height="88"></a>
+<nav aria-label="Main">
+{% for url, name, id in [(base, 'Home', 'home')] + series_nav + [(base ~ 'teams/', 'Teams', 'teams'), (base ~ 'history/', 'History', 'history')] %}
+<a href="{{ url }}"{% if nav == id %} aria-current="page"{% endif %}>{{ name }}</a>
+{% endfor %}
+<a href="{{ base }}#join" class="join">Join</a>
+</nav>
+</div>
+<div class="rev"></div>
+</header>
+<div id="main">{% block body %}{% endblock %}</div>
+<footer><div class="wrap"><span>OverDrive Racing League, Season {{ config.SEASON }}</span><span>Updated {{ updated }}</span></div></footer>
+</body>
+</html>

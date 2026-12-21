@@ -1,0 +1,32 @@
+# OverDrive Racing League website
+
+Shows standings, races, drivers, teams and history straight from the league's Google Sheets. It checks the sheets about every 30 minutes and never changes them.
+
+## First-time setup
+
+1. **Settings, Secrets and variables, Actions, New repository secret.** Add two secrets, each holding the full link to a sheet:
+   - `ODRL_SEASON_SHEET`: the current season's sheet
+   - `ODRL_HISTORY_SHEET`: the all-time wins and champions sheet
+
+   Both sheets must be shared as "Anyone with the link, Viewer". The links are kept secret because the sheets hold real names. Never put them in a file here.
+2. **Settings, Pages, Source:** choose "GitHub Actions".
+3. **Actions, Update the website, Run workflow.**
+
+## Everyday jobs
+
+| To do this | Do this |
+|---|---|
+| Update now instead of waiting | Actions, Update the website, Run workflow |
+| Add a team logo | Put the picture in `odrl/static/logos/`, then type its file name in the `logo` column of `data/teams.csv` |
+| Change a team's name or color | Edit `data/teams.csv` |
+| Link a driver to their all-time wins | Add a line to `data/names.csv`: this season's gamertag, then the one in the all-time list |
+| Change a qualifying time, the season number or the Discord link | Edit `odrl/config.py` |
+| Remove the yellow "Preview" bar | In `odrl/config.py`, change `PREVIEW = True` to `PREVIEW = False` |
+
+## If GitHub emails you that a run failed
+
+The website is still up, showing the last good version. Open the run and read the red line. It names the tab and row to fix, for example a renamed tab, a race marked Complete with no winner, or a real name typed where a gamertag belongs. Fix the sheet and the next run picks it up.
+
+## If updates stop
+
+GitHub pauses scheduled runs after 60 days with no change to this repository. Go to Actions, Update the website, and press "Enable workflow".

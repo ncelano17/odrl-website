@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% import "base.html" as m with context %}
+{% block title %}{{ info.name }}{% endblock %}
+{% block body %}
+{% set ranked = s.drivers|selectattr('rank')|list %}
+<section class="hero"><div class="wrap split">
+<div class="lead">
+<img class="slogo" src="{{ base }}static/logos/{{ info.logo }}" alt="{{ info.logo_alt }}">
+<h1>{{ headline }}</h1>
+<p class="intro">{{ subline }}</p>
+<div class="facts">
+<div class="green"><div>Next race</div><b>{{ next.track if next else 'None scheduled' }}</b><div>{{ next.when if next else '' }}</div></div>
+{% if last %}<div><div>Last winner</div><b>{{ m.driver(last.results[0].tag) }}</b><div>{{ last.track|short }}{% if last.date %}, {{ last.date|day }}{% endif %}</div></div>{% endif %}
+</div>
+</div>
+{% if ranked %}
+<div class="pylon"><div class="cap">{{ info.name }} points</div>
+<ol>{% for d in ranked[:10] %}<li><span>{{ d.rank }}</span><b>{{ d.car|dash }}</b>{{ m.driver(d.tag) }}</li>{% endfor %}</ol>
+</div>
+{% endif %}
+</div></section>
+<main class="wrap stack">
+<section>
+<h2>Driver standings</h2>
+<div class="scroll"><table style="min-width: {{ 900 if info.has_stages else 700 }}px">
+<thead><tr><th scope="col">Pos</th><th scope="col">Driver</th><th scope="col" class="n">Points</th><th scope="col" class="n">Behind</th><th scope="col" class="gap">{{ 'Team' if info.has_stages else 'Make' }}</th><th scope="col" class="n">Starts</th><th scope="col" class="n">Wins</th>{% if info.has_stages %}<th scope="col" class="n">Stage wins</th>{% endif %}<th scope="col" class="n">Top 5s</th><th scope="col" class="n">Top 10s</th>{% if info.has_stages %}<th scope="col" class="n">Playoff pts</th>{% endif %}</tr></thead>
+<tbody>
+{% for d in s.drivers %}
+<tr><td>{{ d.rank|dash }}</td><th scope="row">{{ m.driver(d.tag) }}</th><td class="n strong">{{ d.points|num }}</td><td class="n">{{ (lead - d.points)|num if d.rank and d.points != lead else ('Leader' if d.rank else ''|dash) }}</td><td class="gap">{{ m.team(d.team) }}</td><td class="n">{{ d.starts }}</td><td class="n">{{ d.wins }}</td>{% if info.has_stages %}<td class="n">{{ d.stage_wins|num }}</td>{% endif %}<td class="n">{{ d.top5 }}</td><td class="n">{{ d.top10 }}</td>{% if info.has_stages %}<td class="n">{{ d.playoff_points|num }}</td>{% endif %}</tr>
+{% endfor %}
+</tbody></table></div>
+</section>
+<div class="two">
+<section>
+<h2>{{ 'Owner standings' if info.has_stages else 'Manufacturer standings' }}</h2>
+{% for o in s.owners %}
+<div class="bar"><div><span>{{ m.team(o.team) }}{% if o.name != o.team and o.team in team_slug and info.key == 'trucks' %} <small>{{ o.name }}</small>{% endif %}</span><span>{{ '%.2f'|format(o.points) }}</span></div><div class="tach"><i style="width: {{ '%.1f'|format(100 - 100 * o.points / best if best else 100) }}%"></i></div></div>
+{% endfor %}
+{% if s.penalties %}
+<h3>Points penalties</h3>
+<table><thead><tr><th scope="col">Who</th><th scope="col" class="n">Round</th><th scope="col" class="n">Points lost</th></tr></thead>
+<tbody>{% for p in s.penalties %}<tr><th scope="row">{% if p.who in team_slug %}{{ m.team(p.who) }}{% else %}{{ m.driver(p.who) }}{% endif %}</th><td class="n">{{ p.round|num }}</td><td class="n">{{ p.points|num }}</td></tr>{% endfor %}</tbody></table>
+{% endif %}
+</section>
+<section>
+<h2>Schedule</h2>
+<ul class="sched">
+{% for r in s.races %}
+<li><span class="date">{{ r.date.strftime('%b ') ~ r.date.day if r.date else '' }}</span><strong>{{ r.track }}</strong>
+{% if r.done %}<a class="btn" href="{{ base }}{{ info.key }}/r{{ '%02d'|format(r.round) }}/" aria-label="See {{ r.track }} results">See results</a>{% elif r.status != 'Pending' %}<span class="date">{{ r.status }}</span>{% endif %}</li>
+{% endfor %}
+</ul>
+</section>
+</div>
+</main>
+{% endblock %}

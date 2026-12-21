@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% import "base.html" as m with context %}
+{% block title %}Home{% endblock %}
+{% block body %}
+<section class="hero"><div class="wrap stack">
+<div>
+<h1>Three race nights a week, four series, one league</h1>
+<p class="intro">OverDrive Racing League runs clean, hard racing in NASCAR '26. Trucks and Grand National race on Saturdays, NXT on Sundays and Premier on Mondays.</p>
+</div>
+<div class="clocks" id="clocks">
+{% for s in clocks %}
+{% set up = next_races[s.key] %}
+<article class="clock" data-name="{{ s.name }}" data-races="{{ clock_json(up) }}">
+<img src="{{ base }}static/logos/{{ s.logo }}" alt="{{ s.logo_alt }}">
+<div class="about">
+<div class="next">Next up: {{ s.name }}</div>
+<h2>{{ up[0].track if up else 'No race scheduled' }}</h2>
+<div class="when">{{ up[0].when if up else '' }}</div>
+<a class="btn" href="{{ base }}{{ s.key }}/">See {{ s.name }} standings</a>
+</div>
+<div class="units" hidden>{% for u in ['Days', 'Hours', 'Mins', 'Secs'] %}<div><b></b><span>{{ u }}</span></div>{% endfor %}</div>
+</article>
+{% endfor %}
+</div>
+<p class="note">Countdowns run to the start of qualifying. All times are Eastern.</p>
+</div></section>
+<main class="wrap stack">
+<section>
+<h2>Season {{ config.SEASON }} so far</h2>
+<div class="scroll"><table style="min-width: 760px">
+<thead><tr><th scope="col">Series</th><th scope="col">Points leader</th><th scope="col" class="n">Points</th><th scope="col" class="gap">Last winner</th><th scope="col">Owner leader</th><th scope="col" class="n">Drivers</th></tr></thead>
+<tbody>
+{% for b in board %}
+<tr><th scope="row"><a href="{{ base }}{{ b.s.key }}/">{{ b.s.name }}</a></th><td>{% if b.leader %}{{ m.driver(b.leader.tag) }}{% else %}{{ ''|dash }}{% endif %}</td><td class="n strong">{{ (b.leader.points if b.leader else none)|num }}</td><td class="gap">{% if b.last %}{{ m.driver(b.last.results[0].tag) }}, {{ b.last.track|short }}{% else %}{{ ''|dash }}{% endif %}</td><td>{% if b.owner %}{{ m.team(b.owner.team) }}{% else %}{{ ''|dash }}{% endif %}</td><td class="n">{{ b.drivers }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+</section>
+<div class="two">
+<section>
+<h2>How the racing works</h2>
+<p>A race win is worth 45 points and second place 36. In Premier, NXT and Trucks, the top 10 in each stage also score, from 10 points down to 1.</p>
+<p>Those three series finish the season with playoffs. Grand National has none, so its champion is whoever has the most points after the last race.</p>
+</section>
+<section id="join">
+<h2>Race with us</h2>
+<p>You need NASCAR '26 and a headset with a microphone. Start by joining our Discord server. You'll get the new driver questionnaire when you join, and an admin approves you from there.</p>
+<p>Premier drivers must be 18 or older unless an admin approves it. The other series have no minimum age.</p>
+<a href="{{ config.JOIN_LINK }}" class="btn red">Join the league on Discord</a>
+</section>
+</div>
+</main>
+<script src="{{ base }}static/countdown.js" defer></script>
+{% endblock %}
