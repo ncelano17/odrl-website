@@ -33,6 +33,9 @@ def season():
     for title, rows in rosters.items():
         put(ros, r, 1, [title, "Edit driver list"])
         put(ros, r + 1, 1, ROSTER)
+        # the live tab has a second table beside each roster, with the same gamertag header
+        put(ros, r + 1, 21, ["Driver's Gamertag", "Previous Owner", "New Owner", "Effective Round #", "Notes"])
+        put(ros, r + 1 + 1, 21, ["Cat", "GRM", "ILM", 7, "Moved"])
         for i, row in enumerate(rows):
             put(ros, r + 2 + i, 1, row or [])
         r += len(rows) + 6

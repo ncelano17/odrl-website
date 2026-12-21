@@ -60,7 +60,7 @@ def set_all(ws, old, new):
 
 
 # the name guard must never switch itself off
-@pytest.mark.parametrize("tab,old", [("Team Rosters ", "Driver's Name"), ("Drivers", "Driver name"), ("Drivers", "Gamertag")])
+@pytest.mark.parametrize("tab,old", [("Team Rosters ", "Driver's Name"), ("Team Rosters ", "Driver's Gamertag"), ("Drivers", "Driver name"), ("Drivers", "Gamertag")])
 def test_renamed_name_column_stops(tab, old):
     fails(lambda s: set_all(s[tab], old, "Changed"), tab.strip())
 

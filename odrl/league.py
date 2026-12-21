@@ -191,9 +191,11 @@ class _Names:
             text = {c.column: cls.norm(c.value) for c in row if isinstance(c.value, str)}
             names = [c for c, v in text.items() if v == name.casefold()]
             tags = [c for c, v in text.items() if v == tag.casefold()]
-            if names and len(names) == len(tags):
-                cols = {n: min(tags, key=lambda t: abs(t - n)) for n in names}
-                found += len(names)
+            # the gamertag must be right beside the name: other tables on the row can repeat the header
+            near = {n: min(tags, key=lambda t: abs(t - n)) for n in names if any(abs(t - n) == 1 for t in tags)}
+            if near:
+                cols = near
+                found += len(near)
                 continue
             for n, t in cols.items():
                 out.append((ws.cell(row[0].row, n).value, ws.cell(row[0].row, t).value))
