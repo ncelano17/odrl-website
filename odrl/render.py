@@ -191,6 +191,7 @@ def site(league, out, base, now):
         line = f"{many(count, 'driver')}, {many(wins, 'win') if wins else 'no wins yet'} in Season {config.SEASON}"
         cards.append((t, line))
         page(f"teams/{team_slug[t.code]}", "team.html", nav="teams", t=t, line=line, squads=squads, places=places)
+    cards.sort(key=lambda c: (c[0].code == "Solo", c[0].name.casefold()))  # solo drivers aren't a team, so they go last
     page("teams", "teams.html", nav="teams", cards=cards)
 
     ranked = sorted(league.wins, key=lambda w: -w.wins)

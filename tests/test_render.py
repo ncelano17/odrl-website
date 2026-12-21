@@ -136,3 +136,18 @@ def test_flagged_finish_has_no_points_and_no_page(tmp_path):
     row = page.split(">Gusst<")[1].split("</tr>")[0]
     assert "–" in row and ">0<" not in row
     assert not (tmp_path / "drivers/gusst").exists()
+
+
+def test_teams_are_alphabetical_with_solo_drivers_last(monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "teams", lambda: [config.TeamInfo(c, c, (), n, "#ffffff", "") for c, n in
+                        [("Solo", "Aardvark solo"), ("GRM", "Thunder"), ("ILM", "iron Legion")]])
+    wb = mw.season()
+    wb["Team Rosters "]["C10"] = "Solo"
+    render.site(lg.build(wb, mw.history(), {}), tmp_path, "/", NOW)
+    names = re.findall(r"Aardvark solo|Thunder|iron Legion", (tmp_path / "teams/index.html").read_text())
+    assert list(dict.fromkeys(names)) == ["iron Legion", "Thunder", "Aardvark solo"]
+
+
+def test_all_time_wins_say_they_include_this_season(site):
+    for page in ("history/index.html", "teams/ilm/index.html", "drivers/ace/index.html"):
+        assert "including Season 14 so far" in text(site, page), page

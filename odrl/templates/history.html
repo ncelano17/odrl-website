@@ -13,6 +13,7 @@
 <tr><th scope="row">{{ w.tag }}</th><td class="n strong">{{ w.wins }}</td><td class="gauge"><div class="tach"><i style="width: {{ '%.1f'|format(100 - 100 * w.wins / (wins[0].wins or 1)) }}%"></i></div></td>{% for v in w.by_series.values() %}<td class="n">{{ v or '' }}</td>{% endfor %}</tr>
 {% endfor %}
 </tbody></table></div>
+<p class="note">Wins from every season, including Season {{ config.SEASON }} so far.</p>
 </section>
 <section>
 <h2>Champions</h2>

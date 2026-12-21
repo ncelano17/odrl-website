@@ -12,7 +12,7 @@
 <li>Drives as a substitute or guest</li>
 {% endfor %}
 </ul>
-{% if p.all_time is not none %}<p class="alltime"><b>{{ p.all_time }}</b> all-time {{ 'win' if p.all_time == 1 else 'wins' }} on the <a href="{{ base }}history/">league list</a></p>{% endif %}
+{% if p.all_time is not none %}<p class="alltime"><b>{{ p.all_time }}</b> all-time {{ 'win' if p.all_time == 1 else 'wins' }} on the <a href="{{ base }}history/">league list</a>, including Season {{ config.SEASON }} so far</p>{% endif %}
 </div>
 </div></section>
 <main class="wrap stack">
