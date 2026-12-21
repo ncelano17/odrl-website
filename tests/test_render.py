@@ -110,3 +110,10 @@ def test_footer_and_join(site):
 def test_history(site):
     t = text(site, "history/index.html")
     assert "xAcex has 12 wins, 9 more than anyone else" in t and "Catty1" in t
+
+
+def test_subline(league):
+    s = league.series["premier"]
+    assert render.subline(s) == "One points race is done."
+    s.races.append(s.races[2])
+    assert render.subline(s) == "2 points races are done, and Ace has won them all."

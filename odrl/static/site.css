@@ -68,7 +68,7 @@ tbody a{display:inline-flex;align-items:center;min-height:44px}
 .split{display:flex;flex-wrap:wrap;gap:32px 64px;align-items:flex-start}
 .lead{flex:1 1 420px;min-width:0}
 .slogo{display:block;height:150px;max-width:100%;object-fit:contain;object-position:left;margin-bottom:22px}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:24px 32px;margin-top:28px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:24px;margin-top:28px}
 .facts>div{border-top:4px solid var(--yellow);padding-top:10px}.facts>.green{border-color:var(--green)}
 .facts b{display:block;font:700 30px/1.1 'Saira Extra Condensed',sans-serif;margin:2px 0;overflow-wrap:anywhere}
 .pylon{flex:0 1 340px;min-width:260px;margin:0 auto;background:var(--panel);border-radius:10px;padding:14px 18px 10px}

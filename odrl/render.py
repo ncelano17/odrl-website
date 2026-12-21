@@ -78,8 +78,12 @@ def subline(s):
     done = points_races(s)
     if not done:
         return "Standings appear here after the first race."
+    if len(done) == 1:
+        return "One points race is done."
     winners = {person(r.results[0].tag) for r in done}
-    return f"{many(len(done), 'points race')} done, with {many(len(winners), 'different winner')}." if len(done) > 1 else "One points race is done."
+    if len(winners) == 1:
+        return f"{len(done)} points races are done, and {done[0].results[0].tag} has won them all."
+    return f"{len(done)} points races are done, with {len(winners)} different winners."
 
 
 def upcoming(series, races, now):
