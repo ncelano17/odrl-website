@@ -52,3 +52,14 @@ def test_every_style_in_the_team_list_has_a_look_and_a_font():
             font, *colours = row["numbers"].split()
             assert f".{font}{{--face:" in css and (static / f"{font}.woff2").is_file(), row["code"]
             assert f".{colours[0]}{{--fill:" in css if colours else "--fill:" in css.split(f".{font}{{")[1].split("}")[0], row["code"]
+
+
+@pytest.mark.parametrize("name", ["legion", "seven", "brush"])
+def test_digits_sit_where_they_were_drawn(name):
+    """A side bearing that differs from the outline makes browsers shift each digit by a different amount."""
+    ttLib = pytest.importorskip("fontTools.ttLib")
+    pytest.importorskip("brotli")
+    font = ttLib.TTFont(Path(config.__file__).parent / "static" / f"{name}.woff2")
+    for digit in "0123456789":
+        glyph = font.getBestCmap()[ord(digit)]
+        assert font["hmtx"][glyph][1] == font["glyf"][glyph].xMin, digit

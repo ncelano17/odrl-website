@@ -202,9 +202,9 @@ main details{margin-top:20px}main summary{cursor:pointer;font-weight:600;padding
 /* series page tabs */
 .tabbed>.pick{margin:0 0 -28px}.narrow{max-width:760px}.pens{max-width:760px}
 /* car numbers drawn in a team's own style; the class comes from the numbers column in data/teams.csv */
-@font-face{font-family:Legion;src:url(legion.woff2) format('woff2');font-display:swap}
-@font-face{font-family:Seven;src:url(seven.woff2) format('woff2');font-display:swap}
-@font-face{font-family:Brush;src:url(brush.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Legion;src:url(legion.woff2?v=2) format('woff2');font-display:swap}
+@font-face{font-family:Seven;src:url(seven.woff2?v=2) format('woff2');font-display:swap}
+@font-face{font-family:Brush;src:url(brush.woff2?v=2) format('woff2');font-display:swap}
 .legion{--face:Legion;--fill:#d42222;--line:#e6bd69;--edge:#5a0a0c}
 .seven{--face:Seven;--fill:#fff;--line:#e8121c;--edge:#5a0a0c}
 .brush{--face:Brush}.volt{--fill:#0f7dea;--line:#d8dce0;--edge:#0a2a4d}.reaper{--fill:#c81018;--line:#fff;--edge:#4d0709}
