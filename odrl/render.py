@@ -12,7 +12,9 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from . import config
 from .league import person
+from . import why
 from .rank import RESULTS, SHARES, WEIGHTS, bubble, moves, points_races, power
+from .words import nth, short
 
 ET = ZoneInfo("America/New_York")
 HERE = Path(__file__).parent
@@ -40,10 +42,6 @@ def clock(t):
 
 def num(v):
     return DASH if v is None else f"{v:,.2f}" if isinstance(v, float) else str(v)
-
-
-def nth(n):
-    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
 def titles(league, name, past=()):
@@ -74,14 +72,6 @@ def retired(league):
 
 def many(n, word):
     return f"{n} {word}{'' if n == 1 else 's'}"
-
-
-def short(track):
-    """'Nashville Superspeedway' to 'Nashville'."""
-    t = track
-    while (n := re.sub(r"\s+(\(.*\)|International|Motor|Speedway|Superspeedway|Raceway)$", "", t)) != t:
-        t = n
-    return t
 
 
 def parks(s, tag):
@@ -243,7 +233,7 @@ def site(league, out, base, now):
     page("schedule", "schedule.html", nav="schedule", coming=coming, finished=finished, clock=clock)
 
     page("power", "power.html", nav="power", weights=WEIGHTS, shares=SHARES, results=RESULTS,
-         boards=[(config.SERIES[k], rows) for k, s in league.series.items() if (rows := power(s))])
+         boards=[(config.SERIES[k], rows, why.summaries(s, rows)) for k, s in league.series.items() if (rows := power(s))], open=why.OPEN)
 
     past = {t.code: t.past for t in config.teams()}
     cards = []
