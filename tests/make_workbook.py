@@ -99,12 +99,12 @@ def season():
     owners("Trucks", [["HLM/ILM", 1, 1, 0, 0, 0]])
     owners("Grand National", [["Holy (Ford)", 1, 1, 1, 46.5678, 1]])
     race("Premier R01", "Daytona Qualifier", "No scored results", RACE, [])
-    race("Premier R02", "Daytona Duel 1", "Complete", RACE, [[1, None, 0, None, 0, "Ace", 0, 0, "Scored", "GRM", 1, 2, "Regular"]])
+    race("Premier R02", "Daytona Duel 1", "Complete", RACE, [[1, None, 0, None, 0, "Ace", 0, 0, "Scored", "GRM", 1, 2, "Start and Park"]])
     race("Premier R03", "Nashville Superspeedway", "Complete", RACE, [
         [1, "Ace", 10, "[SMS]Bolt", 10, "Ace", 45, 63, "Scored", "GRM", 1, 6, "Regular"],
         [2, "Cat ", 9, "Ace", 8, "[SMS]Bolt", 36, 99, "Scored", "GRM", 1, 0, "Regular"],
         [3, None, 0, None, 0, "Guest", 35, 35, "Scored", "GRM", 1, 0, "Sub", "ILM"],
-        [4, None, 0, None, 0, "Cat ", 34, 43, "Scored", "ILM", 0, 0, "Regular"]], "Ace", "Cat ")
+        [4, None, 0, None, 0, "Cat ", 34, 43, "Scored", "ILM", 0, 0, "Start and Park"]], "Ace", "Cat ")
     race("Premier R04", "Circuit of the Americas", "Pending", RACE, [[1, None, None, None, None, "Leaked", 45, 45]])
     race("NXT R01", "Bristol Motor Speedway", "Complete", RACE, [[1, None, 0, None, 0, "Ace", 45, 45, "Scored", "ILM", 1, 5, "Regular"]])
     race("Trucks R01", "Michigan Speedway", "Pending", RACE, [])

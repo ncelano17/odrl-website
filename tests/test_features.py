@@ -114,3 +114,14 @@ def test_driver_stays_in_view_when_the_standings_scroll_on_a_phone(pages):
     p = pages("premier/", width=390)
     p.evaluate("document.querySelector('.sortable').parentNode.scrollLeft = 400")
     assert p.evaluate("document.querySelector('.sortable tbody th').getBoundingClientRect().left") >= 0
+
+
+def test_start_and_parks_are_counted_in_points_races_only(pages):
+    p = pages("premier/")
+    heads = p.locator(".sortable thead th").all_inner_texts()
+    i = heads.index("Start & parks")
+    assert heads[i - 1] == "Starts"
+    count = lambda who: p.locator(".sortable tbody tr", has_text=who).locator("td, th").nth(i).inner_text()
+    assert count("Cat") == "1" and count("Ace") == "0"  # Ace parked in a duel, which is not a points race
+    assert "Start and park" in pages("premier/r03/").locator("tbody tr", has_text="Cat").inner_text()
+    assert "Start & parks" in pages("drivers/cat/").locator("main").inner_text()

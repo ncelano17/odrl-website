@@ -59,6 +59,11 @@ def points_races(s):
     return [r for r in s.races if r.done and r.kind == "race"]
 
 
+def parks(s, tag):
+    """How many points races this driver started and parked."""
+    return sum(x.parked and person(x.tag) == person(tag) for r in points_races(s) for x in r.results)
+
+
 def headline(s):
     name = config.SERIES[s.key].name
     ranked = [d for d in s.drivers if d.rank is not None and d.points]
@@ -143,7 +148,7 @@ def site(league, out, base, now):
         return "" if res.is_sub or res.total is None else cars.get((key, person(res.tag)), "")
 
     env.globals.update(
-        base=base, config=config, league=league, MINUS="\N{MINUS SIGN}", car_of=car_of,
+        base=base, config=config, league=league, MINUS="\N{MINUS SIGN}", car_of=car_of, parks=parks,
         team_by={t.code: t for t in league.teams}, ticker=[(config.SERIES[k], rows) for k, rows in ranks.items() if rows], series=config.SERIES, team_slug=team_slug, many=many,
         updated=f"{day(now)}, {clock(now)} ET", known=lambda tag: person(tag) in people, driver_url=driver_url,
         series_nav=[(f"{base}{k}/", s.name, k) for k, s in config.SERIES.items()])

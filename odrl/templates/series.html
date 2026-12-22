@@ -29,11 +29,11 @@
 <main class="wrap stack">
 <section>
 <h2>Driver standings</h2>
-<div class="scroll"><table class="sortable" data-find="Find a driver" style="min-width: {{ 900 if info.has_stages else 700 }}px">
-<thead><tr><th scope="col">Pos</th><th scope="col">Driver</th><th scope="col" class="n">Points</th><th scope="col" class="n">Behind</th><th scope="col" class="gap">{{ 'Team' if info.has_stages else 'Make' }}</th><th scope="col" class="n">Starts</th><th scope="col" class="n">Wins</th>{% if info.has_stages %}<th scope="col" class="n">Stage wins</th>{% endif %}<th scope="col" class="n">Top 5s</th><th scope="col" class="n">Top 10s</th>{% if info.has_stages %}<th scope="col" class="n">Playoff pts</th>{% endif %}</tr></thead>
+<div class="scroll"><table class="sortable" data-find="Find a driver" style="min-width: {{ 1000 if info.has_stages else 800 }}px">
+<thead><tr><th scope="col">Pos</th><th scope="col">Driver</th><th scope="col" class="n">Points</th><th scope="col" class="n">Behind</th><th scope="col" class="gap">{{ 'Team' if info.has_stages else 'Make' }}</th><th scope="col" class="n">Starts</th><th scope="col" class="n">Start &amp; parks</th><th scope="col" class="n">Wins</th>{% if info.has_stages %}<th scope="col" class="n">Stage wins</th>{% endif %}<th scope="col" class="n">Top 5s</th><th scope="col" class="n">Top 10s</th>{% if info.has_stages %}<th scope="col" class="n">Playoff pts</th>{% endif %}</tr></thead>
 <tbody>
 {% for d in s.drivers %}
-<tr><td>{{ d.rank|dash }}</td><th scope="row">{{ m.tag(d.tag, d.team, d.car) }}</th><td class="n strong">{{ d.points|num }}</td><td class="n">{{ (lead - d.points)|num if d.rank and d.points != lead else ('Leader' if d.rank else ''|dash) }}</td><td class="gap">{{ m.team(d.team) }}</td><td class="n">{{ d.starts }}</td><td class="n">{{ d.wins }}</td>{% if info.has_stages %}<td class="n">{{ d.stage_wins|num }}</td>{% endif %}<td class="n">{{ d.top5 }}</td><td class="n">{{ d.top10 }}</td>{% if info.has_stages %}<td class="n">{{ d.playoff_points|num }}</td>{% endif %}</tr>
+<tr><td>{{ d.rank|dash }}</td><th scope="row">{{ m.tag(d.tag, d.team, d.car) }}</th><td class="n strong">{{ d.points|num }}</td><td class="n">{{ (lead - d.points)|num if d.rank and d.points != lead else ('Leader' if d.rank else ''|dash) }}</td><td class="gap">{{ m.team(d.team) }}</td><td class="n">{{ d.starts }}</td><td class="n">{{ parks(s, d.tag) }}</td><td class="n">{{ d.wins }}</td>{% if info.has_stages %}<td class="n">{{ d.stage_wins|num }}</td>{% endif %}<td class="n">{{ d.top5 }}</td><td class="n">{{ d.top10 }}</td>{% if info.has_stages %}<td class="n">{{ d.playoff_points|num }}</td>{% endif %}</tr>
 {% endfor %}
 </tbody></table></div>
 </section>

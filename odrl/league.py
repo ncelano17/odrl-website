@@ -53,6 +53,7 @@ class Result:
     stage1: int | None = None
     stage2: int | None = None
     is_sub: bool = False
+    parked: bool = False  # Entry type "Start and Park"
 
 
 @dataclass
@@ -301,7 +302,8 @@ def _read_results(wb, series, race, names, codes, warnings):
         race.results.append(Result(
             _num(r[pos], f"{at}, {pos}"), tag, _owner_name(series, r["Sub team"] if sub else r["Team"], codes),
             _num(r["Race pts"], f"{at}, Race pts"), _num(r["Total pts"], f"{at}, Total pts"),
-            *(s.get(person(tag), (None, None))[1] or None for s in stage), sub))
+            *(s.get(person(tag), (None, None))[1] or None for s in stage), sub,
+            str(r["Entry type"] or "").strip().casefold() == "start and park"))
     if not race.results or race.results[0].pos != 1:
         raise CheckError(f"{tab} is marked Complete but has no winner in position 1.")
 

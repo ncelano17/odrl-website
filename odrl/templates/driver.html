@@ -24,7 +24,7 @@
 <h2>{{ series[k].name }}</h2>
 {% if d and d.starts %}
 <dl class="stats">
-{% for v, name in [(d.points, 'Points'), (d.wins, 'Wins')] + ([(d.stage_wins, 'Stage wins')] if d.stage_wins is not none else []) + [(d.top5, 'Top 5s'), (d.top10, 'Top 10s'), (d.starts, 'Starts')] + ([(d.playoff_points, 'Playoff points')] if d.playoff_points is not none else []) %}
+{% for v, name in [(d.points, 'Points'), (d.wins, 'Wins')] + ([(d.stage_wins, 'Stage wins')] if d.stage_wins is not none else []) + [(d.top5, 'Top 5s'), (d.top10, 'Top 10s'), (d.starts, 'Starts'), (parks(league.series[k], p.tag), 'Start & parks')] + ([(d.playoff_points, 'Playoff points')] if d.playoff_points is not none else []) %}
 <div><dt>{{ name }}</dt><dd>{{ v|num }}</dd></div>
 {% endfor %}
 {% if average[k] is not none %}<div><dt>Average finish</dt><dd>{{ '%.1f'|format(average[k]) }}</dd></div>{% endif %}
@@ -35,7 +35,7 @@
 <thead><tr><th scope="col">Track</th><th scope="col" class="n">Finish</th><th scope="col" class="n">Points</th>{% if series[k].has_stages %}<th scope="col" class="n">Stage 1</th><th scope="col" class="n">Stage 2</th>{% endif %}</tr></thead>
 <tbody>
 {% for r, x in p.races[k]|reverse %}
-<tr><th scope="row"><a href="{{ base }}{{ k }}/r{{ '%02d'|format(r.round) }}/">{{ r.track|short }}</a>{% if x.is_sub %} <small>Substitute</small>{% endif %}</th><td class="n{{ ' won' if x.pos == 1 }}">{{ x.pos|nth }}</td><td class="n strong">{{ x.total|num }}</td>{% if series[k].has_stages %}<td class="n">{{ x.stage1 or ''|dash }}</td><td class="n">{{ x.stage2 or ''|dash }}</td>{% endif %}</tr>
+<tr><th scope="row"><a href="{{ base }}{{ k }}/r{{ '%02d'|format(r.round) }}/">{{ r.track|short }}</a>{% if x.is_sub %} <small>Substitute</small>{% elif x.parked %} <small>Start and park</small>{% endif %}</th><td class="n{{ ' won' if x.pos == 1 }}">{{ x.pos|nth }}</td><td class="n strong">{{ x.total|num }}</td>{% if series[k].has_stages %}<td class="n">{{ x.stage1 or ''|dash }}</td><td class="n">{{ x.stage2 or ''|dash }}</td>{% endif %}</tr>
 {% endfor %}
 </tbody></table></div>
 {% if series[k].has_stages %}<p class="note">Stage columns show points earned.</p>{% endif %}
