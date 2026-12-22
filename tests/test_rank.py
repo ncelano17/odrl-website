@@ -1,0 +1,116 @@
+"""Places gained since the last race, and power rankings."""
+import datetime as dt
+import pytest
+from odrl import rank, render
+from odrl.league import Driver, Penalty, Race, Result, SeriesData, person
+from test_countdown import browser  # noqa: F401
+from test_render import NOW
+
+
+def series(races, pens=(), kind="race"):
+    """races: a list of finishing orders, each a list of (tag, points[, 'sub'])."""
+    done = [Race("nxt", n, "Bristol", dt.date(2026, 12, n), 100, "Complete", kind,
+                 results=[Result(i, x[0], "", x[1], x[1], is_sub=len(x) > 2) for i, x in enumerate(r, 1)]) for n, r in enumerate(races, 1)]
+    s = SeriesData("nxt", [], [], done, [Penalty(*p) for p in pens])
+    t = rank._table(s.races, s.penalties)
+    order = sorted(t, key=lambda k: ([-v for v in t[k]], k))
+    s.drivers = [Driver(n, k, "", "", "", 1, *t[k]) for n, k in enumerate(order, 1)]
+    return s
+
+
+def test_places_gained_lost_and_new():
+    s = series([[("a", 45), ("b", 36), ("c", 35)], [("c", 45), ("b", 36), ("d", 35), ("a", 5)]])
+    assert [d.tag for d in s.drivers] == ["c", "b", "a", "d"]
+    assert rank.moves(s) == {"c": 2, "b": 0, "a": -2, "d": "new"}
+
+
+def test_no_moves_after_one_race():
+    assert rank.moves(series([[("a", 45), ("b", 36)]])) == {}
+
+
+def test_substitute_points_do_not_count():
+    s = series([[("a", 45), ("b", 36)], [("b", 45, "sub"), ("a", 36)]])
+    assert rank.moves(s) == {"a": 0, "b": 0}
+
+
+def test_a_full_tie_is_not_a_move():
+    s = series([[("a", 30), ("b", 30)], [("b", 30), ("a", 30)], [("a", 30), ("b", 30)], [("b", 30), ("a", 30)]])
+    s.drivers.reverse()
+    for n, d in enumerate(s.drivers, 1):
+        d.rank = n  # the sheet settled the tie the other way
+    s.races[2].kind = s.races[3].kind = "race"
+    before = rank._table(s.races[:2], [])
+    assert before["a"] == before["b"]
+    s.races.pop(2)
+    s.races[-1].results = [Result(3, "a", "", 30, 30), Result(4, "b", "", 30, 30)]
+    s.drivers[0].points = s.drivers[1].points = 90
+    assert rank.moves(s) == {"a": 0, "b": 0}
+
+
+@pytest.mark.parametrize("round_, lead_moved", [(1, 0), (None, 0), (2, 1)])
+def test_penalty_counts_from_its_own_round(round_, lead_moved):
+    # a: 45+36=81 minus 20; b: 36+30=66. A round 2 penalty is what dropped a, so b gained a place this week.
+    s = series([[("a", 45), ("b", 36)], [("a", 36), ("b", 30)]], [("a", round_, 20)])
+    assert s.drivers[0].tag == "b" and rank.moves(s)["b"] == lead_moved
+
+
+def test_no_arrows_when_results_do_not_add_up_to_the_standings():
+    s = series([[("a", 45), ("b", 36)], [("b", 45), ("a", 36)]])
+    s.drivers[0].points += 2000  # as when the playoffs reset the points
+    assert rank.moves(s) == {} and not rank.adds_up(s)
+
+
+def test_power_counts_the_newest_race_most_and_a_missed_race_as_zero():
+    s = series([[("a", 45), ("b", 36), ("c", 35)], [("c", 45), ("b", 36), ("a", 10)]])
+    got = {p.tag: p for p in rank.power(s)}
+    assert [p.tag for p in rank.power(s)] == ["c", "b", "a"]
+    assert got["c"].score == pytest.approx((5 * 45 + 4 * 35) / 9)
+    assert got["c"].move == 2 and got["a"].move == -2 and got["c"].finishes == [1, 3]
+    s = series([[("a", 45), ("b", 36)], [("b", 45)]])
+    a = next(p for p in rank.power(s) if p.tag == "a")
+    assert a.score == pytest.approx(4 * 45 / 9) and a.finishes == [None, 1]
+
+
+def test_power_uses_only_the_last_five_races_and_real_races():
+    s = series([[("old", 60), ("a", 1)]] + [[("a", 30), ("b", 20)]] * 5)
+    old = next(p for p in rank.power(s) if p.tag == "old")
+    assert old.score == 0 and len(old.finishes) == 5
+    assert rank.power(series([[("a", 45)]], kind="duel")) == []
+
+
+def test_pages(league, tmp_path, browser):  # noqa: F811
+    s = league.series["premier"]
+    next(x for r in s.races if r.round == 3 for x in r.results if x.tag == "[SMS]Bolt").total = 43
+    last = next(r for r in s.races if r.round == 4)
+    last.status, last.results = "Complete", [Result(1, "[SMS]Bolt", "GRM", 45, 45), Result(2, "Ace", "GRM", 1, 1)]
+    points = rank._table(rank.points_races(s), s.penalties)
+    for d in s.drivers:
+        d.points = points.get(person(d.tag), [0])[0]
+    s.drivers.sort(key=lambda d: (d.rank is None, -d.points))
+    for n, d in enumerate(s.drivers, 1):
+        d.rank = d.rank and n
+    miss = Race("premier", 9, "Bristol", dt.date(2026, 12, 14), 1, "Complete", "race", results=[Result(1, "Cat", "ILM", 0, 0)])
+    s.races.insert(s.races.index(last), miss)  # so the page shows missed races too
+    render.site(league, tmp_path, "http://localhost:4173/", NOW)
+    c = browser.new_context(viewport={"width": 390, "height": 800})
+    c.route("https://**", lambda r: r.abort())
+
+    def serve(route):
+        f = tmp_path / route.request.url.removeprefix("http://localhost:4173/").split("#")[0]
+        f = f / "index.html" if f.is_dir() else f
+        route.fulfill(path=f) if f.is_file() else route.abort()
+    c.route("http://localhost:4173/**", serve)
+    p = c.new_page()
+    p.set_default_timeout(4000)
+    p.goto("http://localhost:4173/premier/")
+    heads = p.locator(".sortable thead th").all_inner_texts()
+    assert heads[:3] == ["Pos", "Move", "Driver"]
+    first = p.locator(".sortable tbody tr").first
+    assert "Bolt" in first.inner_text() and first.locator(".up").text_content().split() == ["Up", "▲", "2"]  # was 3rd: Cat had the same points and a win
+    p.get_by_role("button", name="Move", exact=True).click()
+    assert "Bolt" in p.locator(".sortable tbody tr").first.inner_text()
+    p.goto("http://localhost:4173/power/")
+    assert "[SMS]Bolt" in p.locator("#premier tbody tr").first.inner_text()
+    assert p.locator("#trucks").count() == 0
+    assert p.evaluate("document.documentElement.scrollWidth") <= 390
+    c.close()

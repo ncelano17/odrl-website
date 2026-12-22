@@ -10,6 +10,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from . import config
 from .league import person
+from .rank import WEIGHTS, moves, points_races, power
 
 ET = ZoneInfo("America/New_York")
 HERE = Path(__file__).parent
@@ -53,10 +54,6 @@ def short(track):
     while (n := re.sub(r"\s+(\(.*\)|International|Motor|Speedway|Superspeedway|Raceway)$", "", t)) != t:
         t = n
     return t
-
-
-def points_races(s):
-    return [r for r in s.races if r.done and r.kind == "race"]
 
 
 def parks(s, tag):
@@ -148,7 +145,7 @@ def site(league, out, base, now):
         return "" if res.is_sub or res.total is None else cars.get((key, person(res.tag)), "")
 
     env.globals.update(
-        base=base, config=config, league=league, MINUS="\N{MINUS SIGN}", car_of=car_of, parks=parks,
+        base=base, config=config, league=league, MINUS="\N{MINUS SIGN}", car_of=car_of, parks=parks, person=person,
         team_by={t.code: t for t in league.teams}, ticker=[(config.SERIES[k], rows) for k, rows in ranks.items() if rows], series=config.SERIES, team_slug=team_slug, many=many,
         updated=f"{day(now)}, {clock(now)} ET", known=lambda tag: person(tag) in people, driver_url=driver_url,
         series_nav=[(f"{base}{k}/", s.name, k) for k, s in config.SERIES.items()])
@@ -176,7 +173,7 @@ def site(league, out, base, now):
         lead = max((d.points for d in s.drivers), default=0)
         best = max((o.points for o in s.owners), default=0)
         page(k, "series.html", nav=k, info=info, s=s, headline=headline(s), subline=subline(s), last=done[-1] if done else None,
-             next=next_races[k][0] if next_races[k] else None, lead=lead, best=best)
+             next=next_races[k][0] if next_races[k] else None, lead=lead, best=best, moved=moves(s))
         for r in s.races:
             if r.done:
                 page(f"{k}/r{r.round:02d}", "race.html", nav=k, info=info, r=r)
@@ -186,6 +183,9 @@ def site(league, out, base, now):
         colour = next((t.color for t, _ in p["seats"].values()), "#e5e147")
         page(f"drivers/{p['slug']}", "driver.html", nav="", p=p, main=main, colour=colour,
              average={k: league.average_finish(k, p["tag"]) for k in p["rows"]})
+
+    page("power", "power.html", nav="power", weights=WEIGHTS,
+         boards=[(config.SERIES[k], rows) for k, s in league.series.items() if (rows := power(s))])
 
     cards = []
     for t in league.teams:

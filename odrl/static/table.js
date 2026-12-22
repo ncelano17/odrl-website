@@ -4,14 +4,14 @@ document.querySelectorAll('table.sortable').forEach(function (table) {
   function name(row) { return (row.querySelector('th a') || row.querySelector('th')).textContent.trim(); }
   function value(row, i, numeric) {
     if (heads[i].textContent === 'Driver') return name(row).toLowerCase();
-    var text = row.cells[i].textContent.trim();
+    var cell = row.cells[i], text = (cell.dataset.sort === undefined ? cell.textContent : cell.dataset.sort).trim();
     if (!numeric) return text.toLowerCase();
     if (text === 'Leader') return 0;
     var n = parseFloat(text.replace(/,/g, ''));
     return isNaN(n) ? null : n;
   }
   heads.forEach(function (th, i) {
-    var numeric = i === 0 || th.classList.contains('n'), button = document.createElement('button');
+    var numeric = i < 2 || th.classList.contains('n'), button = document.createElement('button');
     button.type = 'button';
     button.textContent = th.textContent;
     th.replaceChildren(button);

@@ -7,7 +7,7 @@ import tempfile
 import traceback
 from pathlib import Path
 
-from odrl import config, fetch, league, render, tables
+from odrl import config, fetch, league, rank, render, tables
 
 
 def main(argv=None):
@@ -34,6 +34,8 @@ def main(argv=None):
     for w in data.warnings:
         print(f"::warning::{w}")
     for k, s in data.series.items():
+        if not rank.adds_up(s):
+            print(f"::warning::{config.SERIES[k].name}: race results do not add up to the standings, so no move arrows are shown.")
         top = max((d.points for d in s.drivers), default=0)
         print(f"{config.SERIES[k].name}: {len(s.drivers)} drivers, {sum(r.done for r in s.races)} completed races, "
               f"leader on {top} points, {sum(d.points for d in s.drivers)} points in all")
