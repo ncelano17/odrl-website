@@ -1,5 +1,8 @@
-"""Draws the teams' own car numbers and saves them in odrl/static. Needs: pip install fonttools brotli"""
+"""Draws the teams' own car numbers and saves them in odrl/static. Needs: pip install fonttools brotli shapely"""
 import math
+from shapely import affinity
+from shapely.geometry import LineString, Point
+from shapely.ops import unary_union
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 R=lambda x0,y0,x1,y1,r:[(x0,y1,r),(x1,y1,r),(x1,y0,r),(x0,y0,r)]
@@ -25,6 +28,38 @@ SEVEN={'0':[540,R(0,0,540,700,150),R(175,160,365,540,35)],
 '7':[640,[(0,700,20),(620,700,20),(640,530,20),(300,0,20),(85,0,20),(420,520,0),(0,520,20)]],
 '8':[640,[(0,700,150),(640,700,150),(640,395,60),(595,355,0),(640,315,60),(640,0,150),(0,0,150),(0,315,60),(45,355,0),(0,395,60)],R(200,160,440,285,40),R(200,425,440,540,40)],
 '9':[640,[(640-x,700-y,r) for x,y,r in six7],R(200,410,440,540,40)]}
+# Brush: each digit is a few pen strokes. "~" is a smooth curve through the points, "o" a closed one, "-" straight lines, "_" a thin line.
+six=[(385,650),(265,610),(140,490),(75,320),(80,140),(200,45),(335,95),(375,235),(325,355),(215,385),(105,310)]
+oval=lambda x,y,rx,ry:[(x+rx*math.cos(a*math.pi/6),y+ry*math.sin(a*math.pi/6)) for a in range(12)]
+BRUSH={'0':[440,('o',oval(220,350,150,305))],
+'1':[330,('-',[(190,645),(190,45)]),('_',[(65,30),(320,30)]),('_',[(190,640),(70,575)])],
+'2':[450,('~',[(80,505),(115,610),(230,655),(345,600),(355,480),(255,320),(130,170),(70,50)]),('_',[(60,45),(350,45),(395,150)])],
+'3':[440,('_',[(70,545),(95,645),(390,655)]),('-',[(375,640),(215,415)]),('~',[(205,410),(310,400),(370,295),(340,130),(215,45),(95,65),(60,165)])],
+'4':[480,('-',[(320,640),(320,45)]),('_',[(320,655),(50,240),(470,240)]),('_',[(215,30),(425,30)])],
+'5':[450,('_',[(135,645),(400,650),(425,690)]),('-',[(130,630),(105,400)]),('~',[(105,390),(210,425),(330,385),(375,260),(325,110),(205,45),(85,65),(50,165)])],
+'6':[440,('~',six)],
+'7':[430,('_',[(55,530),(85,645),(410,655)]),('~',[(385,640),(275,450),(190,250),(160,45)])],
+'8':[440,('o',oval(225,515,120,140)),('o',oval(215,205,150,160))],
+'9':[440,('~',[(70,150),(95,70),(190,50),(300,130),(365,290),(375,480),(340,600),(235,655),(115,600),(75,470),(125,345),(230,320),(335,390)])]}
+def curve(p,closed):
+    q=p[-1:]+p+p[:2] if closed else p[:1]+p+p[-1:]
+    out=[]
+    for a,b,c,d in zip(q,q[1:],q[2:],q[3:]):
+        for i in range(12):
+            u=i/12;out.append(tuple(.5*(2*B+(C-A)*u+(2*A-5*B+4*C-D)*u*u+(3*B-A-3*C+D)*u**3) for A,B,C,D in zip(a,b,c,d)))
+    return out+[out[0] if closed else p[-1]]
+def brush(strokes):
+    """A flat pen, wider than it is tall, moved along each stroke."""
+    parts=[]
+    for kind,p in strokes:
+        p=[(x*1.18,y) for x,y in p]
+        w,h=(48,40) if kind=='_' else (74,42)
+        line=LineString(curve(p,kind=='o') if kind in '~o' else p)
+        parts.append(affinity.scale(affinity.scale(line,1/w,1/h,origin=(0,0)).buffer(1,quad_segs=2),w,h,origin=(0,0)))
+    g=unary_union(parts).buffer(-6).buffer(12).buffer(-6).simplify(1.2)
+    ring=lambda r:[(x,y,0) for x,y in list(r.coords)[:-1]]
+    return [ring(g.exterior)]+[ring(r) for r in g.interiors]
+BRUSH={c:[round(w*1.18),*brush(s)] for c,(w,*s) in BRUSH.items()}
 area=lambda p:sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(p,p[1:]+p[:1]))
 def draw(pen,pts,hole,S,X):
     if (area(pts)>0)!=hole: pts=pts[::-1]
@@ -51,3 +86,4 @@ def font(name,G,S,X):  # S: slant, X: space before each digit
     f.font.flavor='woff2';f.save(f'odrl/static/{name}.woff2')
 font('legion',LEGION,.3,30)
 font('seven',SEVEN,-.42,185)
+font('brush',BRUSH,.45,-120)

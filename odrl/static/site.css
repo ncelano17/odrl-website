@@ -204,11 +204,14 @@ main details{margin-top:20px}main summary{cursor:pointer;font-weight:600;padding
 /* car numbers drawn in a team's own style; the class comes from the numbers column in data/teams.csv */
 @font-face{font-family:Legion;src:url(legion.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Seven;src:url(seven.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Brush;src:url(brush.woff2) format('woff2');font-display:swap}
 .legion{--face:Legion;--fill:#d42222;--line:#e6bd69;--edge:#5a0a0c}
 .seven{--face:Seven;--fill:#fff;--line:#e8121c;--edge:#5a0a0c}
+/* High Voltage and Grim Reaper */.brush{--face:Brush;--fill:#ff3b0a;--line:#fff;--edge:#5a1400}
 .num{font:400 .92em/1 var(--face),'Saira Extra Condensed',sans-serif;color:var(--fill);letter-spacing:.06em;margin-right:-.06em;-webkit-text-stroke:.11em var(--line);paint-order:stroke fill;stroke-linejoin:round;display:inline-block}
 table .tag .no{min-width:40px}
 .carno.own{background:none!important;padding-inline:8px}.carno .num{font-size:.85em;-webkit-text-stroke-width:.075em;filter:drop-shadow(.03em .025em 0 var(--edge))}
 .pylon .num{font-size:.8em;-webkit-text-stroke-width:.09em}
 @media (max-width:700px){.sortable .num{font-size:.8em}table .tag .no{min-width:34px}}
 @media (max-width:700px){.sortable .seven{font-size:.74em}}
+.brush{-webkit-text-stroke-width:.08em}.carno .brush{-webkit-text-stroke-width:.045em}.pylon .brush{-webkit-text-stroke-width:.06em}
