@@ -6,7 +6,9 @@
 <a class="back" href="{{ base }}teams/">All teams</a>
 <div class="who">
 {% if t.logo %}<span class="plate pic big"><img src="{{ base }}static/logos/{{ t.logo }}" alt="{{ t.name }} logo"></span>{% else %}<span class="plate big" style="background: {{ t.color }}" aria-hidden="true">{{ t.plate }}</span>{% endif %}
-<div><h1>{{ t.name }}</h1><p class="intro">{{ line }}</p></div>
+<div><h1>{{ t.name }}</h1><p class="intro">{{ line }}</p>
+{% if parent %}<p>{{ runs_in }} team of <a href="{{ base }}teams/{{ team_slug[parent.code] }}/">{{ parent.name }}</a></p>{% endif %}
+{% for x, where in runs %}<p>Parent team of <a href="{{ base }}teams/{{ team_slug[x.code] }}/">{{ x.name }}</a> in {{ where }}</p>{% endfor %}</div>
 </div>
 <div class="facts">
 {% for s, o, total in places %}<div style="border-color: {{ t.color }}"><div>{{ s.name }} owner points</div><b>{% if o.rank %}{{ o.rank|nth }} of {{ total }}{% else %}{{ ''|dash }}{% endif %}</b><div>{{ '%.2f'|format(o.points) }} points</div></div>{% endfor %}

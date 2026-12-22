@@ -1,9 +1,10 @@
-code,plate,also,name,color,logo
-GRM,GRM,,Grim Reaper Motorsports,#bbdefb,grm.webp
-RMS,RMS,,Redline Motorsports,#fff9c4,rms.webp
-TBR,TBR,,Thunderbolt Racing Team,#cfd8dc,tbr.webp
-Seven One Five,715,715,Seven One Five Motorsports,#ffe0b2,715.webp
-HVM,HVM,,High Voltage Motorsports,#e1bee7,hvm.webp
-MMM,MMM,,Midnight Mission Motorsports,#b2dfdb,mmm.webp
-ILM,ILM,HLM/ILM|HLM,Iron Legion Motorsports,#ffcdd2,ilm.webp
-Solo,Solo,,Solo drivers,#d1c4e9,
+code,plate,also,name,color,logo,parent
+GRM,GRM,,Grim Reaper Motorsports,#bbdefb,grm.webp,
+RMS,RMS,,Redline Motorsports,#fff9c4,rms.webp,
+TBR,TBR,,Thunderbolt Racing Team,#cfd8dc,tbr.webp,
+Seven One Five,715,715,Seven One Five Motorsports,#ffe0b2,715.webp,
+HVM,HVM,,High Voltage Motorsports,#e1bee7,hvm.webp,
+MMM,MMM,,Midnight Mission Motorsports,#b2dfdb,mmm.webp,
+ILM,ILM,,Iron Legion Motorsports,#ffcdd2,ilm.webp,
+HLM,HLM,HLM/ILM,High Line Motorsports,#ff8a80,hlm.webp,ILM
+Solo,Solo,,Solo drivers,#d1c4e9,,

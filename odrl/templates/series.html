@@ -42,7 +42,7 @@
 <section>
 <h2>{{ 'Owner standings' if info.has_stages else 'Manufacturer standings' }}</h2>
 {% for o in s.owners %}
-<div class="bar"><div><span>{{ m.team(o.team) }}{% if o.name != o.team and o.team in team_slug and info.key == 'trucks' %} <small>{{ o.name }}</small>{% endif %}</span><span>{{ '%.2f'|format(o.points) }}</span></div><div class="tach"><i style="width: {{ '%.1f'|format(100 - 100 * o.points / best if best else 100) }}%"></i></div></div>
+<div class="bar"><div><span>{{ m.team(o.team) }}</span><span>{{ '%.2f'|format(o.points) }}</span></div><div class="tach"><i style="width: {{ '%.1f'|format(100 - 100 * o.points / best if best else 100) }}%"></i></div></div>
 {% endfor %}
 {% if s.penalties %}
 <h3>Points penalties</h3>

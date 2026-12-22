@@ -8,7 +8,7 @@
 {% for t, line in cards %}
 <a href="{{ base }}teams/{{ team_slug[t.code] }}/">
 {% if t.logo %}<span class="plate pic"><img src="{{ base }}static/logos/{{ t.logo }}" alt=""></span>{% else %}<span class="plate" style="background: {{ t.color }}" aria-hidden="true">{{ t.plate }}</span>{% endif %}
-<strong>{{ t.name }}</strong><small>{{ line }}</small></a>
+<strong>{{ t.name }}</strong><small>{{ line }}</small>{% if t.parent in team_by %}<small>{{ runs_in(t) }} team of {{ team_by[t.parent].name }}</small>{% endif %}</a>
 {% endfor %}
 </div>
 <p class="note">Grand National drivers race for a manufacturer instead of a team, so they are on the <a href="{{ base }}gn/">Grand National page</a>.</p>

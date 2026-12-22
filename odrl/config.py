@@ -44,6 +44,7 @@ class TeamInfo:
     name: str
     color: str
     logo: str
+    parent: str = ""  # the code of the team that runs this one
 
 
 def _csv(name):
@@ -52,7 +53,7 @@ def _csv(name):
 
 
 def teams():
-    return [TeamInfo(r["code"], r["plate"], tuple(a for a in r["also"].split("|") if a), r["name"], r["color"], r["logo"])
+    return [TeamInfo(r["code"], r["plate"], tuple(a for a in r["also"].split("|") if a), r["name"], r["color"], r["logo"], r.get("parent") or "")
             for r in _csv("teams.csv")]
 
 

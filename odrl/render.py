@@ -187,6 +187,9 @@ def site(league, out, base, now):
     page("power", "power.html", nav="power", weights=WEIGHTS,
          boards=[(config.SERIES[k], rows) for k, s in league.series.items() if (rows := power(s))])
 
+    def runs_in(t):
+        return " and ".join(s.name for k, s in config.SERIES.items() if any(x.series == k for x in t.seats))
+
     cards = []
     for t in league.teams:
         squads, places = [], []
@@ -202,9 +205,10 @@ def site(league, out, base, now):
         count = len({person(x.tag) for x in t.seats})
         line = f"{many(count, 'driver')}, {many(wins, 'win') if wins else 'no wins yet'} in Season {config.SEASON}"
         cards.append((t, line))
-        page(f"teams/{team_slug[t.code]}", "team.html", nav="teams", t=t, line=line, squads=squads, places=places)
+        page(f"teams/{team_slug[t.code]}", "team.html", nav="teams", t=t, line=line, squads=squads, places=places, runs_in=runs_in(t),
+             parent=next((x for x in league.teams if x.code == t.parent), None), runs=[(x, runs_in(x)) for x in league.teams if x.parent == t.code])
     cards.sort(key=lambda c: (c[0].code == "Solo", c[0].name.casefold()))  # solo drivers aren't a team, so they go last
-    page("teams", "teams.html", nav="teams", cards=cards)
+    page("teams", "teams.html", nav="teams", cards=cards, runs_in=runs_in)
 
     ranked = sorted(league.wins, key=lambda w: -w.wins)
     if not ranked:
