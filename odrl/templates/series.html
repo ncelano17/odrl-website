@@ -29,7 +29,7 @@
 </div>
 {% if ranked %}
 <div class="pylon"><div class="cap">{{ info.name }} points</div>
-<ol>{% for d in ranked[:10] %}<li><span>{{ d.rank }}</span><b>{{ d.car|dash }}</b>{% if info.has_stages %}{{ m.badge(d.team) }}{% endif %}{{ m.driver(d.tag) }}</li>{% endfor %}</ol>
+<ol>{% for d in ranked[:10] %}<li><span>{{ d.rank }}</span><b>{{ m.no(d.team, d.car) }}</b>{% if info.has_stages %}{{ m.badge(d.team) }}{% endif %}{{ m.driver(d.tag) }}</li>{% endfor %}</ol>
 </div>
 {% endif %}
 </div></section>

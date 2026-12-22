@@ -3,7 +3,7 @@
 {% block title %}{{ p.tag }}{% endblock %}
 {% block body %}
 <section class="hero"><div class="wrap who">
-{% if main %}<div class="carno" style="background: {{ colour }}" role="img" aria-label="Car number {{ main.car }}">{{ main.car }}</div>{% endif %}
+{% if main %}{% set own = team_by.get(main.team) %}<div class="carno{{ ' own' if own and own.numbers }}" style="background: {{ colour }}" role="img" aria-label="Car number {{ main.car }}">{{ m.no(main.team, main.car) }}</div>{% endif %}
 {% set home_team = (p.seats.values()|list)[0][0] if p.seats else none %}
 {% if home_team and home_team.logo %}<a class="plate pic mid" href="{{ base }}teams/{{ team_slug[home_team.code] }}/"><img src="{{ base }}static/logos/{{ home_team.logo }}" alt="{{ home_team.name }}"></a>{% endif %}
 <div><h1>{{ p.tag }}</h1>

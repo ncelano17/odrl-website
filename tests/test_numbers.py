@@ -1,0 +1,43 @@
+"""A team can have its own car number style."""
+from dataclasses import replace
+import pytest
+from odrl import config
+from test_countdown import browser  # noqa: F401
+from test_features import pages  # noqa: F401
+
+
+@pytest.fixture(autouse=True)
+def legion(fixed_settings, monkeypatch):
+    teams = [replace(t, numbers="legion", also=()) if t.code == "ILM" else t for t in config.teams()]
+    teams.append(config.TeamInfo("HLM", "HLM", ("HLM/ILM",), "High Line", "#ff8a80", "", "ILM", (), "legion"))
+    monkeypatch.setattr(config, "teams", lambda: teams)
+
+
+def styled(p, where):
+    return [(e.inner_text(), e.locator(".legion").count() == 1) for e in p.locator(where).all()]
+
+
+def test_iron_legion_numbers_everywhere_and_nobody_elses(pages):  # noqa: F811
+    p = pages("premier/")
+    rows = {r.locator("th a").inner_text(): r.locator(".no .legion").count() for r in p.locator(".sortable tbody tr").all() if r.locator(".no").count()}
+    assert rows["Cat"] == 1 and rows["Ace"] == 0
+    board = {r.locator("a").inner_text(): r.locator("b .legion").count() for r in p.locator(".pylon li").all()}
+    assert board["Cat"] == 1 and board["Ace"] == 0
+    assert p.evaluate("document.fonts.load('20px Legion', '09').then(f => f.length)") == 1 and not p.faults
+    p.goto("http://localhost:4173/premier/r03/")
+    assert p.locator("tbody tr", has_text="Cat").locator(".no .legion").count() == 1
+    p.goto("http://localhost:4173/drivers/cat/")
+    assert styled(p, ".carno") == [("9", True)]
+    p.goto("http://localhost:4173/drivers/ace/")
+    assert [s for _, s in styled(p, ".carno")] == [False]
+
+
+def test_the_partner_truck_team_matches(pages):  # noqa: F811
+    p = pages("teams/ilm/")
+    cars = {t.locator("h2").inner_text(): t.locator("td.car .legion").count() > 0 for t in p.locator("section:has(td.car)").all()}
+    assert cars == {"Premier drivers": True, "NXT drivers": True, "Trucks drivers": True}
+
+
+def test_numbers_fit_a_phone(pages):  # noqa: F811
+    for path in ("premier/", "power/", "teams/ilm/", "drivers/cat/"):
+        assert pages(path, width=390).evaluate("document.documentElement.scrollWidth - innerWidth") <= 0

@@ -102,6 +102,7 @@ class Team:
     logo: str
     seats: list
     parent: str = ""
+    numbers: str = ""
 
 
 @dataclass
@@ -435,7 +436,7 @@ def build(season, history, matches, shown=None):
     for code in [*order, *(c for c in grouped if c not in order)]:
         if code in grouped:
             t = order.get(code)
-            teams.append(Team(code, t.plate if t else code, t.name if t else code, t.color if t else "#c4c4c4", t.logo if t else "", grouped[code], t.parent if t else ""))
+            teams.append(Team(code, t.plate if t else code, t.name if t else code, t.color if t else "#c4c4c4", t.logo if t else "", grouped[code], t.parent if t else "", t.numbers if t else ""))
     wins, champions = _history(history, names)
     league = League(series, teams, wins, champions, {person(names.shown.get(person(a), a)): person(b) for a, b in matches.items()},
                     _licenses(season, names, warnings), warnings)

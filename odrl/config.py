@@ -55,6 +55,7 @@ class TeamInfo:
     logo: str
     parent: str = ""  # the code of the team that runs this one
     past: tuple = ()  # other names the Champions Hall uses for this team
+    numbers: str = ""  # the class in site.css that draws this team's car numbers, if it has its own style
 
 
 def _csv(name):
@@ -64,7 +65,7 @@ def _csv(name):
 
 def teams():
     return [TeamInfo(r["code"], r["plate"], tuple(a for a in r["also"].split("|") if a), r["name"], r["color"], r["logo"], r.get("parent") or "",
-                     tuple(a for a in (r.get("past") or "").split("|") if a))
+                     tuple(a for a in (r.get("past") or "").split("|") if a), r.get("numbers") or "")
             for r in _csv("teams.csv")]
 
 

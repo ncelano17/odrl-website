@@ -201,3 +201,10 @@ main details{margin-top:20px}main summary{cursor:pointer;font-weight:600;padding
 
 /* series page tabs */
 .tabbed>.pick{margin:0 0 -28px}.narrow{max-width:760px}.pens{max-width:760px}
+/* car numbers drawn in a team's own style; the class comes from the numbers column in data/teams.csv */
+@font-face{font-family:Legion;src:url(legion.woff2) format('woff2');font-display:swap}
+.legion{font:400 .92em/1 Legion,'Saira Extra Condensed',sans-serif;color:#d42222;letter-spacing:.06em;margin-right:-.06em;-webkit-text-stroke:.11em #e6bd69;paint-order:stroke fill;stroke-linejoin:round;display:inline-block}
+table .tag .no{min-width:40px}
+.carno.own{background:none!important;padding-inline:8px}.carno .legion{font-size:.85em;-webkit-text-stroke-width:.075em;filter:drop-shadow(.03em .025em 0 #5a0a0c)}
+.pylon .legion{font-size:.8em;-webkit-text-stroke-width:.09em}
+@media (max-width:700px){.sortable .legion{font-size:.8em}table .tag .no{min-width:34px}}
