@@ -62,3 +62,12 @@ def test_it_fits(full, pages, width):  # noqa: F811
     p = pages("history/#champions", width=width)
     assert p.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0
     assert p.locator("[data-view=champions] .scroll").evaluate("e => e.scrollWidth - e.clientWidth") <= 0  # nothing cut off on a phone
+
+
+def test_the_headline_counts_the_seasons_in_the_champions_hall(tmp_path):
+    wb = mw.history()
+    ch = wb["Champions Hall"]
+    for i, row in enumerate([["NXT", 1, "Ace"], ["NXT", 2, "Ace"], ["NXT", 2, "Ace"], ["Trucks", 1, None]]):  # a repeat, and one not decided yet
+        mw.put(ch, 4 + i, 2, row)
+    render.site(lg.build(mw.season(), wb, {}), tmp_path, "/", NOW)
+    assert "<h1>3 seasons of racing</h1>" in (tmp_path / "history/index.html").read_text()

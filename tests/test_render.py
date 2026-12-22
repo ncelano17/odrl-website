@@ -118,7 +118,7 @@ def test_footer_and_join(site):
 
 def test_history(site):
     t = text(site, "history/index.html")
-    assert "Over 26 seasons of racing" in t and "2 drivers have combined for 15 wins" in t and "Catty1" in t
+    assert "1 season of racing" in t and "2 drivers have combined for 15 wins" in t and "Catty1" in t
     assert "more than anyone else" not in t  # the headline is about the league, not one driver
 
 

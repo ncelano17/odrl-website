@@ -242,6 +242,7 @@ def site(league, out, base, now):
     page("teams", "teams.html", nav="teams", cards=cards)
 
     ranked = sorted(league.wins, key=lambda w: -w.wins)
-    page("history", "history.html", nav="history", wins=ranked, total=sum(w.wins for w in ranked))
+    page("history", "history.html", nav="history", wins=ranked, total=sum(w.wins for w in ranked),
+         seasons=len({(c.series, c.season) for c in league.champions}))
     page("404.html", "404.html", nav="")
 

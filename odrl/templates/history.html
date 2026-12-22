@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}History{% endblock %}
 {% block body %}
-<section class="hero"><div class="wrap"><h1>Over 26 seasons of racing</h1>
+<section class="hero"><div class="wrap"><h1>{% if seasons %}{{ many(seasons, 'season') }} of racing{% else %}League history{% endif %}</h1>
 {% if wins %}<p class="intro">{{ many(wins|length, 'driver') }} {{ 'has' if wins|length == 1 else 'have' }} combined for {{ many(total, 'win') }} across every ODRL series.</p>{% endif %}
 
 <div class="pick" role="group" aria-label="Show" hidden>
