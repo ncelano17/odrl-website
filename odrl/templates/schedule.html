@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% import "base.html" as m with context %}
+{% macro races(months) %}
+{% for title, rows in months %}
+<div class="month"><h3>{{ title }}</h3>
+<ul>
+{% for x in rows %}
+{% set r = x.r %}
+<li class="race" data-series="{{ x.s.key }}">
+<div class="when">{% if x.at %}<b>{{ x.at.strftime('%a, %b ') ~ x.at.day }}</b>{% if not r.done %}<span>{{ clock(x.at) }}</span>{% endif %}{% endif %}</div>
+<img src="{{ base }}static/logos/{{ x.s.logo }}" alt="" loading="lazy">
+<div class="what"><strong>{{ r.track }}</strong><span>{{ x.s.name }}{% if r.laps %}, {{ many(r.laps, 'lap') }}{% endif %}</span></div>
+<div class="then">{% if r.done %}{% if r.kind != 'qualifier' %}<span>Won by {{ m.driver(r.results[0].tag) }}</span>{% endif %}<a class="btn" href="{{ base }}{{ x.s.key }}/r{{ '%02d'|format(r.round) }}/" aria-label="See {{ x.s.name }} {{ r.track }} results">See results</a>{% elif r.status != 'Pending' %}<span>{{ r.status }}</span>{% elif x.next %}<b class="upnext">Up next</b>{% elif x.late %}<span>Results not in yet</span>{% endif %}</div>
+</li>
+{% endfor %}
+</ul></div>
+{% endfor %}
+{% endmacro %}
+{% block title %}Schedule{% endblock %}
+{% block body %}
+<section class="hero"><div class="wrap">
+<h1>Season {{ config.SEASON }} schedule</h1>
+<p class="intro">Every race in every series. Times are Eastern and show when qualifying starts.</p>
+<div class="pick" role="group" aria-label="Show races from" hidden>
+<button type="button" data-show="" aria-pressed="true">All</button>
+{% for s in series.values() %}<button type="button" data-show="{{ s.key }}" aria-pressed="false">{{ s.name }}</button>
+{% endfor %}
+</div>
+</div></section>
+<main class="wrap stack" id="schedule">
+<section><h2>Coming up</h2>
+{{ races(coming) }}
+<p class="none"{% if coming %} hidden{% endif %}>No more races are scheduled.</p>
+</section>
+<section><h2>Finished</h2>
+{{ races(finished) }}
+<p class="none"{% if finished %} hidden{% endif %}>No races have finished yet.</p>
+</section>
+</main>
+<script src="{{ base }}static/schedule.js?v={{ version }}" defer></script>
+{% endblock %}

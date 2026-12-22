@@ -28,7 +28,7 @@
 <div class="wrap top">
 <a href="{{ base }}" class="brand"><img src="{{ base }}static/logos/league.webp" alt="Over Drive Racing League home" width="140" height="88"></a>
 <nav aria-label="Main">
-{% for url, name, id in [(base, 'Home', 'home'), (base ~ 'power/', 'Power', 'power')] + series_nav + [(base ~ 'teams/', 'Teams', 'teams'), (base ~ 'history/', 'History', 'history')] %}
+{% for url, name, id in [(base, 'Home', 'home'), (base ~ 'schedule/', 'Schedule', 'schedule'), (base ~ 'power/', 'Power', 'power')] + series_nav + [(base ~ 'teams/', 'Teams', 'teams'), (base ~ 'history/', 'History', 'history')] %}
 <a href="{{ url }}"{% if nav == id %} aria-current="page"{% endif %}>{{ name }}</a>
 {% endfor %}
 <a href="{{ base }}#join" class="join">Join</a>

@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import shutil
+from itertools import groupby
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -101,6 +102,27 @@ def upcoming(series, races, now):
     return sorted(out, key=lambda x: x["starts_at"])
 
 
+def schedule(league, now):
+    """Every series' races as (coming up, already run), each a list of (month, rows)."""
+    coming, done = [], []
+    for k, s in league.series.items():
+        for r in s.races:
+            at = r.date and dt.datetime.combine(r.date, config.SERIES[k].start, ET)
+            over = r.done or (at and at + dt.timedelta(hours=3) <= now) or (not at and r.status != "Pending")
+            (done if over else coming).append({"s": config.SERIES[k], "r": r, "at": at, "next": False, "late": bool(over)})
+    last = dt.datetime.max.replace(tzinfo=ET)
+    coming.sort(key=lambda x: x["at"] or last)
+    seen = set()
+    for x in coming:
+        x["next"] = x["s"].key not in seen
+        seen.add(x["s"].key)
+    done.sort(key=lambda x: (x["at"] is not None, x["at"] or last, x["r"].round), reverse=True)
+
+    def months(rows, undated):
+        return [(title, list(g)) for title, g in groupby(rows, lambda x: f"{x['at']:%B %Y}" if x["at"] else undated)]
+    return months(coming, "Date to be announced"), months(done, "Before the season")
+
+
 def _people(league):
     """Everyone with a standing, a seat or a result, keyed by person()."""
     people = {}
@@ -190,6 +212,9 @@ def site(league, out, base, now):
         colour = next((t.color for t, _ in p["seats"].values()), "#e5e147")
         page(f"drivers/{p['slug']}", "driver.html", nav="", p=p, main=main, colour=colour,
              average={k: league.average_finish(k, p["tag"]) for k in p["rows"]})
+
+    coming, finished = schedule(league, now)
+    page("schedule", "schedule.html", nav="schedule", coming=coming, finished=finished, clock=clock)
 
     page("power", "power.html", nav="power", weights=WEIGHTS,
          boards=[(config.SERIES[k], rows) for k, s in league.series.items() if (rows := power(s))])

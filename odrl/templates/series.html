@@ -66,7 +66,7 @@
 {% endif %}
 </section>
 <section>
-<h2>Schedule</h2>
+<div class="headrow"><h2>Schedule</h2><a href="{{ base }}schedule/#{{ info.key }}">See the full schedule</a></div>
 <ul class="sched">
 {% for r in s.races %}
 <li><span class="date">{{ r.date.strftime('%b ') ~ r.date.day if r.date else '' }}</span><strong>{{ r.track }}</strong>
