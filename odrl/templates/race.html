@@ -20,7 +20,7 @@
 <thead><tr><th scope="col">Finish</th><th scope="col">Driver</th><th scope="col" class="n">Points</th><th scope="col" class="gap">{{ 'Team' if info.has_stages else 'Make' }}</th>{% if info.has_stages %}<th scope="col" class="n">Stage 1</th><th scope="col" class="n">Stage 2</th>{% endif %}<th scope="col" class="n">Race</th></tr></thead>
 <tbody>
 {% for x in r.results %}
-<tr><td>{{ x.pos }}</td><th scope="row">{{ m.driver(x.tag) }}{% if x.is_sub %} <small>Substitute</small>{% endif %}</th><td class="n strong">{{ x.total|num }}</td><td class="gap">{{ m.team(x.team) }}</td>{% if info.has_stages %}<td class="n">{{ x.stage1 or '' }}</td><td class="n">{{ x.stage2 or '' }}</td>{% endif %}<td class="n">{{ x.race_points|num }}</td></tr>
+<tr><td>{{ x.pos }}</td><th scope="row">{{ m.tag(x.tag, x.team, car_of(info.key, x), 'Substitute' if x.is_sub else '') }}</th><td class="n strong">{{ x.total|num }}</td><td class="gap">{{ m.team(x.team) }}</td>{% if info.has_stages %}<td class="n">{{ x.stage1 or '' }}</td><td class="n">{{ x.stage2 or '' }}</td>{% endif %}<td class="n">{{ x.race_points|num }}</td></tr>
 {% endfor %}
 </tbody></table></div>
 <p class="note">{% if info.has_stages %}Stage columns show points earned. {% endif %}{% if r.results|selectattr('is_sub')|list %}A substitute's points go to the team owner only. {% endif %}{% if r.results|selectattr('total', 'none')|list %}A dash means the league sheet hasn't matched that gamertag to a driver yet. {% endif %}Points are as recorded by the league, including any bonus for the fastest lap.</p>

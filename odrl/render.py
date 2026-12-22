@@ -136,8 +136,15 @@ def site(league, out, base, now):
     def driver_url(tag):
         return f"{base}drivers/{people[person(tag)]['slug']}/"
 
+    cars = {(k, person(d.tag)): d.car for k, s in league.series.items() for d in s.drivers}
+    ranks = {k: [d for d in s.drivers if d.rank is not None][:10] for k, s in league.series.items() if points_races(s)}
+
+    def car_of(key, res):
+        return "" if res.is_sub or res.total is None else cars.get((key, person(res.tag)), "")
+
     env.globals.update(
-        base=base, config=config, league=league, series=config.SERIES, team_slug=team_slug, many=many,
+        base=base, config=config, league=league, MINUS="\N{MINUS SIGN}", car_of=car_of,
+        team_by={t.code: t for t in league.teams}, ticker=[(config.SERIES[k], rows) for k, rows in ranks.items() if rows], series=config.SERIES, team_slug=team_slug, many=many,
         updated=f"{day(now)}, {clock(now)} ET", known=lambda tag: person(tag) in people, driver_url=driver_url,
         series_nav=[(f"{base}{k}/", s.name, k) for k, s in config.SERIES.items()])
 

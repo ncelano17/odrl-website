@@ -31,7 +31,7 @@
 <thead><tr><th scope="col">Series</th><th scope="col">Points leader</th><th scope="col" class="n">Points</th><th scope="col" class="gap">Last winner</th><th scope="col">Owner leader</th><th scope="col" class="n">Drivers</th></tr></thead>
 <tbody>
 {% for b in board %}
-<tr><th scope="row"><a href="{{ base }}{{ b.s.key }}/">{{ b.s.name }}</a></th><td>{% if b.leader %}{{ m.driver(b.leader.tag) }}{% else %}{{ ''|dash }}{% endif %}</td><td class="n strong">{{ (b.leader.points if b.leader else none)|num }}</td><td class="gap">{% if b.last %}{{ m.driver(b.last.results[0].tag) }}, {{ b.last.track|short }}{% else %}{{ ''|dash }}{% endif %}</td><td>{% if b.owner %}{{ m.team(b.owner.team) }}{% else %}{{ ''|dash }}{% endif %}</td><td class="n">{{ b.drivers }}</td></tr>
+<tr><th scope="row"><a href="{{ base }}{{ b.s.key }}/">{{ b.s.name }}</a></th><td>{% if b.leader %}{{ m.tag(b.leader.tag, b.leader.team, b.leader.car) }}{% else %}{{ ''|dash }}{% endif %}</td><td class="n strong">{{ (b.leader.points if b.leader else none)|num }}</td><td class="gap">{% if b.last %}{{ m.driver(b.last.results[0].tag) }}, {{ b.last.track|short }}{% else %}{{ ''|dash }}{% endif %}</td><td>{% if b.owner %}{{ m.team(b.owner.team) }}{% else %}{{ ''|dash }}{% endif %}</td><td class="n">{{ b.drivers }}</td></tr>
 {% endfor %}
 </tbody></table></div>
 </section>

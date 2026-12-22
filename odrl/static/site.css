@@ -96,3 +96,41 @@ tbody a{display:inline-flex;align-items:center;min-height:44px}
 .plate.big{width:320px;max-width:100%;height:220px;font-size:110px}
 .plate.pic{background:#000;border:1px solid #3d3d3d}.plate img{width:92%;height:92%;object-fit:contain}
 footer .wrap{padding-top:28px;padding-bottom:28px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px}
+/* driver tags: team logo, car number, gamertag */
+.tag{display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+.badge{flex:none;display:inline-flex;align-items:center;justify-content:center;width:46px;height:34px;border-radius:4px;overflow:hidden;color:#000;font:italic 800 20px/1 'Saira Extra Condensed',sans-serif}
+.badge img{width:100%;height:100%;object-fit:contain}
+.tag .no{font:800 24px/1 'Saira Extra Condensed',sans-serif;color:var(--yellow);min-width:26px;text-align:center}
+.facts .tag{display:flex;white-space:normal}
+.pylon li:has(.badge){grid-template-columns:24px 58px 46px minmax(0,1fr)}
+/* points ticker */
+.ticker{display:flex;align-items:center;background:var(--panel);border-bottom:1px solid #333}
+.tape{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;display:flex}.tape::-webkit-scrollbar{display:none}
+.tape ul{flex:none;display:flex;align-items:center;list-style:none;margin:0;padding:0}
+.tape li{display:flex;align-items:center;gap:8px;padding:0 16px;white-space:nowrap;min-height:48px}
+.tape a{display:flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
+.tape span:first-child:not(.badge){color:var(--soft)}.tape b{color:var(--yellow);font-variant-numeric:tabular-nums}
+.tape .cap{align-self:stretch;background:var(--red)}.tape .cap a:hover{color:#fff;text-decoration:underline}
+.ticker.runs .tape{overflow:hidden}
+.ticker.runs ul{animation:tape var(--time) linear infinite}
+.ticker.held ul,.tape:hover ul,.tape:focus-within ul{animation-play-state:paused}
+@keyframes tape{to{transform:translateX(-100%)}}
+.ticker button,.find button{font:600 15px Saira,Arial,sans-serif}
+.ticker button{flex:none;min-width:88px;min-height:48px;background:#000;color:#fff;border:0;border-left:1px solid #333;cursor:pointer}.ticker button:hover{color:var(--yellow)}
+/* owner points in logos */
+.strip{flex:1 0 100%;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:12px 8px}
+.strip a{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;font-weight:600;font-variant-numeric:tabular-nums}
+.strip .badge{width:84px;max-width:100%;height:60px;font-size:34px}.strip li:first-child a{color:var(--yellow)}
+/* find and sort */
+.find{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:12px}.find label{font-weight:600}
+.find input{font:16px Saira,Arial,sans-serif;min-height:44px;width:240px;max-width:100%;padding:0 12px;background:#000;color:#fff;border:1px solid #777;border-radius:4px}
+.sortable th button{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px;cursor:pointer}.sortable th button:hover{color:var(--yellow)}
+.sortable th[aria-sort]{color:var(--yellow)}
+.sortable th[aria-sort] button::after{content:' \25B2' / '';font-size:10px}.sortable th[aria-sort=descending] button::after{content:' \25BC' / ''}
+.plate.mid{width:220px;height:162px}
+.sortable .gap{white-space:nowrap}
+@media (max-width:700px){
+.sortable tr>:nth-child(2){position:sticky;left:0;background:#121212;z-index:1}
+.sortable .tag{gap:7px}.sortable .badge{width:34px;height:26px;font-size:15px}
+.sortable .tag a{max-width:120px;overflow:hidden;text-overflow:ellipsis;display:block;line-height:44px}
+}

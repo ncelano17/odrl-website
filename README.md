@@ -18,6 +18,7 @@ Shows standings, races, drivers, teams and history straight from the league's Go
 |---|---|
 | Update now instead of waiting | Actions, Update the website, Run workflow |
 | Add a team logo | Put the picture in `odrl/static/logos/`, then type its file name in the `logo` column of `data/teams.csv` |
+| Change how many drivers the points ticker shows | `[:10]` on the `ranks` line in `odrl/render.py` |
 | Change a team's name or color | Edit `data/teams.csv` |
 | Link a driver to their all-time wins | Add a line to `data/names.csv`: this season's gamertag, then the one in the all-time list |
 | Show a gamertag differently from the sheet | In `data/names.csv`, type the new spelling in the `show_as` column of that driver's line |

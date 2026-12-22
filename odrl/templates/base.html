@@ -1,4 +1,6 @@
 {% macro driver(tag) %}{% if known(tag) %}<a href="{{ driver_url(tag) }}">{{ tag }}</a>{% else %}{{ tag }}{% endif %}{% endmacro %}
+{% macro badge(code) %}{% set t = team_by.get(code) %}{% if t and t.logo %}<span class="badge"><img src="{{ base }}static/logos/{{ t.logo }}" alt="" loading="lazy"></span>{% elif t %}<span class="badge" style="background: {{ t.color }}" aria-hidden="true">{{ t.plate }}</span>{% endif %}{% endmacro %}
+{% macro tag(name, code, car, note='') %}<span class="tag">{{ badge(code) }}{% if car %}<b class="no">{{ car }}</b>{% endif %}{{ driver(name) }}{% if note %}<small>{{ note }}</small>{% endif %}</span>{% endmacro %}
 {% macro team(code) %}{% if code in team_slug %}<a href="{{ base }}teams/{{ team_slug[code] }}/">{{ code }}</a>{% else %}{{ code|dash }}{% endif %}{% endmacro %}
 <!doctype html>
 <html lang="en">
@@ -32,6 +34,19 @@
 </div>
 <div class="rev"></div>
 </header>
+{% if ticker %}
+<section class="ticker" id="ticker" aria-label="Points ticker">
+<div class="tape"><ul>
+{% for s, rows in ticker if nav == s.key or nav not in series %}
+<li class="cap"><a href="{{ base }}{{ s.key }}/">{{ s.name }}</a></li>
+{% for d in rows %}<li><span>{{ d.rank }}</span>{{ badge(d.team) }}{{ driver(d.tag) }}<b>{{ d.points|num }}</b></li>
+{% endfor %}
+{% endfor %}
+</ul></div>
+<button type="button" hidden>Pause</button>
+</section>
+<script src="{{ base }}static/ticker.js" defer></script>
+{% endif %}
 <div id="main">{% block body %}{% endblock %}</div>
 <footer><div class="wrap"><span>OverDrive Racing League, Season {{ config.SEASON }}</span><span>Updated {{ updated }}</span></div></footer>
 </body>
