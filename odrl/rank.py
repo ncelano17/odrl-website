@@ -15,7 +15,7 @@ class Power:
     car: str
     score: float
     move: int | str | None  # places gained, "new", or None when there is no earlier race
-    finishes: list  # newest first, None for a missed race
+    finishes: list  # newest first, None for a missed race, "parked" for a start and park
     points_rank: int
 
 
@@ -85,9 +85,10 @@ def bubble(s):
 
 
 def _power_order(s, races):
-    got = [{person(x.tag): x for x in _scored(r)} for r in races[::-1]]
+    entered = [{person(x.tag): x for x in _scored(r)} for r in races[::-1]]
+    got = [{k: x for k, x in e.items() if not x.parked} for e in entered]  # a start and park is treated as a missed race
     rows = []
-    started = {k for r in races for k in (person(x.tag) for x in _scored(r))}
+    started = {k for g in got for k in g}
     for d in s.drivers:
         k = person(d.tag)
         if d.rank is not None and k in started:
@@ -96,7 +97,7 @@ def _power_order(s, races):
             counts = [here or not all(there[max(i - 1, 0):i] + there[i + 1:i + 2]) for i, here in enumerate(there)]
             used = [(w, g[k].total if k in g else 0) for w, g, c in zip(WEIGHTS, got, counts) if c]
             rows.append((sum(w * v for w, v in used) / sum(w for w, _ in used), d,
-                         [g[k].pos if k in g else None for g in got[:len(WEIGHTS)]]))
+                         [g[k].pos if k in g else "parked" if k in e else None for g, e in zip(got[:len(WEIGHTS)], entered)]))
     rows.sort(key=lambda r: (-r[0], r[1].rank))
     return rows
 

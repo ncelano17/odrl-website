@@ -18,12 +18,12 @@
 {% for s, seats, x in squads %}
 <section>
 <div class="beside"><h2>{{ s.name }} drivers</h2>{% if x.code != t.code %}{{ banner(x) }}{% endif %}</div>
-<div class="scroll"><table class="fixed" style="min-width: 700px">
-<thead><tr><th scope="col" style="width: 8%">Car</th><th scope="col" style="width: 25%">Driver</th><th scope="col" class="n">Points</th><th scope="col" class="n">Wins</th><th scope="col" class="n" style="width: 16%">All-time wins</th><th scope="col" class="n">Starts</th><th scope="col" class="n">Top 5s</th><th scope="col" class="n">Top 10s</th></tr></thead>
+<div class="scroll"><table class="fixed" style="min-width: 780px">
+<thead><tr><th scope="col" style="width: 8%">Car</th><th scope="col" style="width: 25%">Driver</th><th scope="col" class="lic">License</th><th scope="col" class="n">Points</th><th scope="col" class="n">Wins</th><th scope="col" class="n" style="width: 16%">All-time wins</th><th scope="col" class="n">Starts</th><th scope="col" class="n">Top 5s</th><th scope="col" class="n">Top 10s</th></tr></thead>
 <tbody>
 {% for seat, p in seats %}
 {% set d = p.rows.get(s.key) %}
-<tr><td class="car" style="color: {{ t.color }}">{{ seat.car }}</td><th scope="row">{{ m.driver(seat.tag) }}{% if seat.kind != 'driver' %} <small>{{ seat.kind|capitalize }}</small>{% endif %}</th><td class="n strong">{{ (d.points if d else 0)|num }}</td><td class="n">{{ d.wins if d else 0 }}</td><td class="n">{{ p.all_time|num }}</td><td class="n">{{ d.starts if d else 0 }}</td><td class="n">{{ d.top5 if d else 0 }}</td><td class="n">{{ d.top10 if d else 0 }}</td></tr>
+<tr><td class="car" style="color: {{ t.color }}">{{ seat.car }}</td><th scope="row">{{ m.driver(seat.tag) }}{% if seat.kind != 'driver' %} <small>{{ seat.kind|capitalize }}</small>{% endif %}</th><td class="lic">{{ m.grade(league.grades(seat.tag).get(s.key)) }}</td><td class="n strong">{{ (d.points if d else 0)|num }}</td><td class="n">{{ d.wins if d else 0 }}</td><td class="n">{{ p.all_time|num }}</td><td class="n">{{ d.starts if d else 0 }}</td><td class="n">{{ d.top5 if d else 0 }}</td><td class="n">{{ d.top10 if d else 0 }}</td></tr>
 {% endfor %}
 </tbody></table></div>
 </section>

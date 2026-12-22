@@ -84,6 +84,29 @@ def test_missing_races_in_a_row_drops_a_driver():
     assert score("1001111") == pytest.approx(40 * 14 / 15)  # the older of the two missed races is outside the last five
 
 
+def test_a_start_and_park_counts_like_a_missed_race():
+    def ranked(parked, races=5):
+        s = series([[("b", 20), ("a", 40)] for _ in range(races)])
+        for n in parked:
+            s.races[n - 1].results[1].parked = True
+        return {p.tag: p for p in rank.power(s)}
+    assert ranked([5])["a"].score == ranked([])["a"].score == 40  # one is skipped
+    assert ranked([4, 5])["a"].score == pytest.approx(40 * (3 + 2 + 1) / 15)  # two in a row count as zeros
+    assert ranked([5])["a"].finishes == ["parked", 2, 2, 2, 2]
+    assert "a" not in ranked([1, 2], races=2)  # someone who has only parked hasn't raced yet
+    s = series([[("b", 20), ("a", 40)]] * 4 + [[("b", 20)]])
+    s.races[3].results[1].parked = True  # parked, then missed
+    assert next(p for p in rank.power(s) if p.tag == "a").score == pytest.approx(40 * (3 + 2 + 1) / 15)
+
+
+def test_the_power_page_marks_a_start_and_park(league, tmp_path):
+    s = series([[("a", 45), ("b", 36)], [("a", 45), ("b", 36)]])
+    s.races[1].results[1].parked = True
+    league.series["nxt"].drivers, league.series["nxt"].races, league.series["nxt"].penalties = s.drivers, s.races, []
+    render.site(league, tmp_path, "/", NOW)
+    assert '<abbr title="Start and park">S&amp;P</abbr>' in (tmp_path / "power/index.html").read_text()
+
+
 def test_power_uses_only_the_last_five_races_and_real_races():
     s = series([[("old", 60), ("a", 1)]] + [[("a", 30), ("b", 20)]] * 5)
     old = next(p for p in rank.power(s) if p.tag == "old")

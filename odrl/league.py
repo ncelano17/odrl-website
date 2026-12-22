@@ -134,11 +134,16 @@ class League:
     wins: list
     champions: list
     matches: dict
+    licenses: dict
     warnings: list = field(default_factory=list)
 
     def all_time(self, tag):
         name = self.matches.get(person(tag))
         return max((w.wins for w in self.wins if name and person(w.tag) == name), default=None)
+
+    def grades(self, tag):
+        """This driver's license in each series that lists one."""
+        return {k: g[person(tag)] for k, g in self.licenses.items() if person(tag) in g}
 
     def average_finish(self, series, tag):
         got = [r.pos for race in self.series[series].races if race.kind == "race"
@@ -259,6 +264,26 @@ def _rosters(wb, names, codes):
             seats.setdefault(person(tag), (_owner_name(config.SERIES[key], r["Driver's Owner"], codes),
                                            Seat(key, tag, "" if sub else car, r["Manufacturer"] or "", kind)))
         out[key] = seats
+    return out
+
+
+def _licenses(wb, names, warnings):
+    """Each series has its own gamertag and grade columns, side by side under its name."""
+    ws = tables.tab(wb, "Licenses")
+    top, cols = tables.pairs_under(ws, [s.name for s in config.SERIES.values()], "Driver Gamertag", "License")
+    out = {}
+    for key, s in config.SERIES.items():
+        got = out[key] = {}
+        for n in range(top + 1, ws.max_row + 1):
+            tag, grade = (tables.value(ws.cell(n, c)) for c in cols[s.name])
+            if tag is None or grade is None:
+                continue
+            grade = str(grade).upper()
+            if grade not in config.LICENSES:
+                warnings.append(f"Licenses, row {n}: a {s.name} license is not A, B, C or D, so it isn't shown.")
+                continue
+            who = person(str(tag))
+            got.setdefault(person(names.shown.get(who, who)), grade)
     return out
 
 
@@ -410,6 +435,7 @@ def build(season, history, matches, shown=None):
             t = order.get(code)
             teams.append(Team(code, t.plate if t else code, t.name if t else code, t.color if t else "#c4c4c4", t.logo if t else "", grouped[code], t.parent if t else ""))
     wins, champions = _history(history, names)
-    league = League(series, teams, wins, champions, {person(names.shown.get(person(a), a)): person(b) for a, b in matches.items()}, warnings)
+    league = League(series, teams, wins, champions, {person(names.shown.get(person(a), a)): person(b) for a, b in matches.items()},
+                    _licenses(season, names, warnings), warnings)
     names.sweep(league, "checking")
     return league

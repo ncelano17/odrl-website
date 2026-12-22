@@ -26,6 +26,7 @@ Shows standings, races, drivers, teams and history straight from the league's Go
 | Link a driver to their all-time wins | Add a line to `data/names.csv`: this season's gamertag, then the one in the all-time list |
 | Show a gamertag differently from the sheet | In `data/names.csv`, type the new spelling in the `show_as` column of that driver's line |
 | Change a qualifying time, the season number, the playoff rules or the Discord link | Edit `odrl/config.py` |
+| Change what a license grade means | `LICENSES` in `odrl/config.py`. The grades themselves come from the Licenses tab |
 | Remove the yellow "Preview" bar | In `odrl/config.py`, change `PREVIEW = True` to `PREVIEW = False` |
 
 ## If GitHub emails you that a run failed

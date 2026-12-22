@@ -20,7 +20,7 @@ def _text(v):
     return re.sub(r"\s+", " ", v).strip() if isinstance(v, str) else v
 
 
-def _value(cell):
+def value(cell):
     v = _text(cell.value)
     if v == "":
         return None
@@ -64,7 +64,7 @@ def read(ws, headers, key, after=1, until=None, within=None):
     top, cols = _find(ws, headers, after, until - 1 if until else None, key, within)
     out = []
     for n in range(top + 1, (until or ws.max_row + 1)):
-        rec = {h: _value(ws.cell(n, c)) for h, c in cols.items()}
+        rec = {h: value(ws.cell(n, c)) for h, c in cols.items()}
         if rec[key] is None:
             if until:
                 continue
@@ -79,7 +79,7 @@ def _no_gap(ws, cols, key, blank):
     """A blank in the middle would quietly drop everything below it."""
     others = [c for h, c in cols.items() if h != key]
     for n in range(blank + 1, ws.max_row + 1):
-        if _value(ws.cell(n, cols[key])) is not None and sum(_value(ws.cell(n, c)) is not None for c in others) * 2 >= len(others):
+        if value(ws.cell(n, cols[key])) is not None and sum(value(ws.cell(n, c)) is not None for c in others) * 2 >= len(others):
             raise LayoutError(f"{ws.title.strip()}, row {blank}, has a blank '{key}' in the middle of the table.")
 
 
@@ -88,7 +88,7 @@ def label(ws, text):
     for row in ws.iter_rows(max_row=8):
         for c in row:
             if _same(c.value, text):
-                return _value(ws.cell(c.row, c.column + 1)) or ""
+                return value(ws.cell(c.row, c.column + 1)) or ""
     raise LayoutError(f"The tab '{ws.title.strip()}' has no label '{text}'. Was it renamed?")
 
 
@@ -102,3 +102,17 @@ def heading_rows(ws, headings):
         if h not in found:
             raise LayoutError(f"The tab '{ws.title.strip()}' has no heading '{h}'. Was it renamed?")
     return found
+
+
+def pairs_under(ws, headings, left, right):
+    """Tables side by side that repeat the same two headers: finds each one by the heading above it."""
+    for row in ws.iter_rows(min_row=2):
+        at = [c.column for c in row if _same(c.value, left)]
+        if not at:
+            continue
+        n = row[0].row
+        out = {h: (c, c + 1) for h in headings for c in at if _same(ws.cell(n - 1, c).value, h) and _same(ws.cell(n, c + 1).value, right)}
+        if missing := [h for h in headings if h not in out]:
+            raise LayoutError(f"The tab '{ws.title.strip()}' has no '{left}' and '{right}' columns under {', '.join(repr(m) for m in missing)}. Were they renamed?")
+        return n, out
+    raise LayoutError(f"The tab '{ws.title.strip()}' has no column named '{left}'. Was it renamed?")

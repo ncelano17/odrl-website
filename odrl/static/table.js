@@ -5,7 +5,7 @@ document.querySelectorAll('table.sortable').forEach(function (table) {
   function value(row, i, numeric) {
     if (heads[i].textContent === 'Driver') return name(row).toLowerCase();
     var cell = row.cells[i], text = (cell.dataset.sort === undefined ? cell.textContent : cell.dataset.sort).trim();
-    if (!numeric) return text.toLowerCase();
+    if (!numeric) return text ? text.toLowerCase() : null;
     var n = parseFloat(text.replace(/,/g, ''));
     return isNaN(n) ? null : n;
   }

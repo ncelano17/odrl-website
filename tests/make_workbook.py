@@ -44,6 +44,14 @@ def season():
     put(dr, 5, 1, ["Gamertag", "Driver name", None] * 4)
     put(dr, 6, 1, ["Ace", "Pat Q", None, "Ace", "Pat Q", None, "Cat", "Cat", None, "ace", "Val Roe"])
 
+    li = wb.create_sheet("Licenses")
+    put(li, 9, 1, ["Premier", None, None, "NXT", None, None, "Trucks", None, None, "Grand National", None, None, "Drivers by License"])
+    put(li, 10, 1, ["Driver Gamertag", "License", None] * 4 + ["A License", "B License", "C License", "D License"])
+    put(li, 11, 1, ["Ace", "A", None, "Ace", "b ", None, "Cat ", "C", None, "ace", "D", None, "Ace"])
+    put(li, 12, 1, [None, "B", None, None, None, None, None, None, None, "Guest", "C"])  # a driver left and the grade stayed
+    put(li, 13, 1, ["[SMS]Bolt", "B"])
+    put(li, 14, 1, ["Cat "])
+
     def standings(name, cols, top, drivers, sched, pens):
         ws = wb.create_sheet(f"{name} Standings")
         ws.cell(2, 1, f"{name} Series standings")
