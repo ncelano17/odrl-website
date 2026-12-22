@@ -7,16 +7,22 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 R=lambda x0,y0,x1,y1,r:[(x0,y1,r),(x1,y1,r),(x1,y0,r),(x0,y0,r)]
 six=[(0,700,90),(600,700,90),(600,475,25),(380,475,0),(380,540,12),(220,540,12),(220,430,0),(600,430,60),(600,0,90),(0,0,90)]
-LEGION={'0':[600,R(0,0,600,700,100),R(220,160,380,540,30)],
-'1':[340,[(0,700,20),(340,700,20),(340,0,20),(100,0,20),(100,500,0),(0,500,20)]],
-'2':[600,[(0,700,90),(600,700,90),(600,395,90),(300,175,0),(600,175,20),(600,0,20),(0,0,20),(0,235,70),(380,440,20),(380,540,12),(220,540,12),(220,450,20),(0,450,20)]],
-'3':[600,[(0,700,90),(600,700,90),(600,395,30),(565,350,0),(600,305,30),(600,0,90),(0,0,90),(0,250,20),(220,250,20),(220,160,12),(380,160,12),(380,270,12),(250,270,20),(250,430,20),(380,430,12),(380,540,12),(220,540,12),(220,450,20),(0,450,20)]],
-'4':[640,[(330,700,40),(570,700,20),(570,300,0),(640,300,20),(640,130,20),(570,130,0),(570,0,20),(340,0,20),(340,130,0),(0,130,20),(0,300,40)],[(345,300,0),(345,480,0),(205,300,0)]],
-'5':[600,[(0,700,20),(600,700,20),(600,530,20),(220,530,0),(220,455,0),(600,455,90),(600,0,90),(0,0,90),(0,250,20),(220,250,20),(220,160,12),(380,160,12),(380,300,12),(0,300,20)]],
-'6':[600,six,R(220,160,380,270,12)],
-'7':[600,[(0,700,20),(600,700,20),(600,520,40),(285,0,20),(30,0,20),(345,530,0),(0,530,20)]],
-'8':[600,[(0,700,90),(600,700,90),(600,395,30),(565,350,0),(600,305,30),(600,0,90),(0,0,90),(0,305,30),(35,350,0),(0,395,30)],R(220,160,380,270,12),R(220,430,380,540,12)],
-'9':[600,[(600-x,700-y,r) for x,y,r in six],R(220,430,380,540,12)]}
+# Iron Legion: wide, with thin round slots. The front digit sits on top of the one behind it (see stacked)
+W,s=755,30
+bend=lambda a,c,b,n=6:[tuple((1-k)**2*a[z]+2*k*(1-k)*c[z]+k*k*b[z] for z in(0,1))+(0,) for k in(i/n for i in range(n+1))]
+waist=bend((W,490),(W,395),(702,367))+bend((702,367),(W,335),(W,265))[1:]
+lwaist=[(W-x,y,0) for x,y,_ in waist][::-1]
+six=[(0,700,170),(W,700,s),(W,526,10),(211,526,42),(211,440,42),(W,440,130),(W,0,190),(0,0,130)]
+LEGION={'0':[W,[(0,700,170),(W,700,110),(W,0,190),(0,0,130)],R(211,175,560,526,43)],
+'1':[370,[(0,700,40),(370,700,s),(370,0,s),(150,0,s),(150,526,0),(0,526,s)]],
+'2':[W,[(0,700,170),(W,700,110),(W,271,140),(211,271,43),(211,175,43),(W,175,10),(W,0,s),(0,0,s),(0,440,130),(560,440,43),(560,526,43),(0,526,10)]],
+'3':[W,[(0,700,170),(W,700,110),*waist,(W,0,190),(0,0,130),(0,274,20),(211,274,8),(211,175,18),(576,175,48),(576,271,48),(302,271,0),(302,440,0),(576,440,43),(576,526,43),(211,526,22),(211,446,18),(0,446,22)]],
+'4':[W,[(0,700,s),(225,700,s),(225,440,43),(535,440,43),(535,700,s),(W,700,s),(W,0,s),(535,0,s),(535,271,0),(0,271,120)]],
+'5':[W,[(0,700,s),(W,700,s),(W,526,10),(211,526,43),(211,440,43),(W,440,140),(W,0,190),(0,0,130),(0,175,10),(560,175,48),(560,271,48),(0,271,s)]],
+'6':[W,six,R(211,175,560,271,46)],
+'7':[W,[(0,700,s),(W,700,70),(W,470,100),(450,0,s),(200,0,s),(515,526,20),(0,526,s)]],
+'8':[W,[(0,700,170),(W,700,110),*waist,(W,0,190),(0,0,130),*lwaist],R(211,175,565,271,46),R(211,440,565,526,42)],
+'9':[W,[(W-x,700-y,r) for x,y,r in six],R(195,429,544,525,46)]}
 six7=[(0,700,150),(640,700,130),(640,485,20),(440,485,20),(440,540,20),(200,540,40),(200,440,0),(640,440,130),(640,0,150),(0,0,150)]
 SEVEN={'0':[540,R(0,0,540,700,150),R(175,160,365,540,35)],
 '1':[310,[(0,700,20),(310,700,20),(310,0,20),(100,0,20),(100,480,0),(0,480,20)]],
@@ -160,18 +166,52 @@ def pairs(shapes,adv,low):
             while near(k)>134: k-=2
             out[a,b]=k
     return out
-def font(name,G,S,X,low=112):  # S: slant, X: space before each digit
+def solid(w,outer,*holes,S,X):
+    """A digit as it is drawn, round corners included."""
+    def ring(pts):
+        n=len(pts);out=[]
+        for i,(x,y,r) in enumerate(pts):
+            def to(q):
+                d=math.hypot(q[0]-x,q[1]-y);k=min(r,d/2)/d;return x+(q[0]-x)*k,y+(q[1]-y)*k
+            out+=[q[:2] for q in bend(to(pts[i-1]),(x,y),to(pts[(i+1)%n]))] if r else [(x,y)]
+        return [(x+X+S*y,y) for x,y in out]
+    return Polygon(ring(outer),[ring(h) for h in holes]).buffer(0)
+def stacked(G,S,X,over,gap):
+    """Every pair as one shape: the front digit covers `over` of the back one, with a gap that the outline fills."""
+    solids={c:solid(*d,S=S,X=X) for c,d in G.items()};out={}
+    for a,back in solids.items():
+        for b,front in solids.items():
+            rows=[(back.intersection(l),front.intersection(l)) for l in (LineString([(-999,y),(1999,y)]) for y in range(10,700,15))]
+            cover=min(over,45) if a=='1' else min(over,55) if a=='4' or b=='1' else over
+            step=max(p.bounds[2]-q.bounds[0] for p,q in rows if not p.is_empty and not q.is_empty)-cover
+            top=affinity.translate(front,step,0)
+            under=back.difference(top.buffer(55).buffer(-55).buffer(gap))
+            shapes=[g for g in [*getattr(under,'geoms',[under]),top] if g.area>1500]
+            if b=='3': # a hairline in the front 3's opening, so the outline fills it as solid
+                shapes.append(Polygon([(step+X+72+x,360+y) for x,y in((70,0),(210,0),(210,1),(70,1))]))
+            out[a+b]=(round(step+G[b][0]+75),shapes)
+    return out
+def font(name,G,S,X,low=112,stack=None):  # S: slant, X: space before each digit
     names=['.notdef']+['d'+c for c in G];gl={'.notdef':TTGlyphPen(None).glyph()};adv={'.notdef':(600,0)}
     for c,(w,outer,*holes) in G.items():
         p=TTGlyphPen(None);draw(p,outer,False,S,X)
         for h in holes:draw(p,h,True,S,X)
         gl['d'+c]=p.glyph();adv['d'+c]=(w+75,30)
+    for tag,(over,gap) in (stack or {}).items():
+        for ab,(w,shapes) in stacked(G,S,X,over,gap).items():
+            p=TTGlyphPen(None)
+            for g in shapes:
+                g=g.simplify(1.2)
+                for r,hole in [(g.exterior,False),*((h,True) for h in g.interiors)]: draw(p,[(x,y,0) for x,y in list(r.coords)[:-1]],hole,0,0)
+            n=f'd{ab}.{tag}';names.append(n);gl[n]=p.glyph();adv[n]=(w,0)
     f=FontBuilder(1000,isTTF=True);f.setupGlyphOrder(names);f.setupCharacterMap({ord(c):'d'+c for c in G});f.setupGlyf(gl);f.setupHorizontalMetrics({n:(w,getattr(f.font['glyf'][n],'xMin',0)) for n,(w,_) in adv.items()})
     f.setupHorizontalHeader(ascent=850,descent=-150);f.setupNameTable({'familyName':'ODRL '+name,'styleName':'Regular'});f.setupOS2(sTypoAscender=850,sTypoDescender=-150,usWinAscent=850,usWinDescent=150);f.setupPost()
-    kern=pairs({c:shape(f.font['glyf']['d'+c]) for c in G},adv,low)
-    f.addOpenTypeFeatures('feature kern {\n'+''.join(f'pos d{a} d{b} {k};\n' for (a,b),k in kern.items() if k)+'} kern;')
+    if stack: f.addOpenTypeFeatures(''.join(f'feature {tag} {{\n'+''.join(f'sub d{a} d{b} by d{a}{b}.{tag};\n' for a in G for b in G)+f'}} {tag};\n' for tag in stack))
+    else:
+        kern=pairs({c:shape(f.font['glyf']['d'+c]) for c in G},adv,low)
+        f.addOpenTypeFeatures('feature kern {\n'+''.join(f'pos d{a} d{b} {k};\n' for (a,b),k in kern.items() if k)+'} kern;')
     f.font.flavor='woff2';f.save(f'odrl/static/{name}.woff2')
-font('legion',LEGION,.3,-67)
+font('legion',LEGION,.2,-35,stack={'ss01':(95,26),'liga':(5,40)})  # ss01: the full overlap for big numbers; liga: a lighter one that reads when small
 font('seven',SEVEN,-.42,185)
 font('brush',BRUSH,.45,-120)
 font('redline',RED,-.3,140)

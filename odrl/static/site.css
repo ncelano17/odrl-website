@@ -202,7 +202,7 @@ main details{margin-top:20px}main summary{cursor:pointer;font-weight:600;padding
 /* series page tabs */
 .tabbed>.pick{margin:0 0 -28px}.narrow{max-width:760px}.pens{max-width:760px}
 /* car numbers drawn in a team's own style; the class comes from the numbers column in data/teams.csv */
-@font-face{font-family:Legion;src:url(legion.woff2?v=3) format('woff2');font-display:swap}
+@font-face{font-family:Legion;src:url(legion.woff2?v=4) format('woff2');font-display:swap}
 @font-face{font-family:Seven;src:url(seven.woff2?v=3) format('woff2');font-display:swap}
 @font-face{font-family:Brush;src:url(brush.woff2?v=3) format('woff2');font-display:swap}
 @font-face{font-family:Volt;src:url(volt.woff2?v=3) format('woff2');font-display:swap}
@@ -221,5 +221,8 @@ table .tag .no{min-width:40px}
 .carno.own{background:none!important;padding-inline:8px}.carno .num{font-size:.85em;-webkit-text-stroke-width:.075em;filter:drop-shadow(.03em .025em 0 var(--edge))}
 .pylon .num{font-size:.8em;-webkit-text-stroke-width:.09em}
 @media (max-width:700px){.sortable .num{font-size:.8em}table .tag .no{min-width:34px}}
-@media (max-width:700px){.sortable :is(.seven,.redline){font-size:.74em}}
+@media (max-width:700px){.sortable :is(.seven,.redline,.legion){font-size:.74em}}
 :is(.brush,.volt,.mission,.redline,.bolt){-webkit-text-stroke-width:.08em}.carno :is(.brush,.volt,.mission,.redline,.bolt){-webkit-text-stroke-width:.05em}.pylon :is(.brush,.volt,.mission,.redline,.bolt){-webkit-text-stroke-width:.06em}
+/* Iron Legion's digits overlap. The font holds each pair as one shape, which letter-spacing would switch off */
+.num.legion{letter-spacing:0;margin-right:0;-webkit-text-stroke-width:.1em}.pylon .num.legion{-webkit-text-stroke-width:.09em}
+.carno .num.legion{font-feature-settings:"ss01";-webkit-text-stroke-width:.115em}
