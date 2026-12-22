@@ -129,7 +129,10 @@ def site(league, out, base, now):
     out = Path(out)
     people = _people(league)
     taken = {}
-    team_slug = {t.code: slug(t.code, taken) for t in league.teams}
+    codes = {t.code for t in league.teams}
+    mains = [t for t in league.teams if t.parent not in codes]  # a team with a parent is shown on the parent's page
+    team_slug = {t.code: slug(t.code, taken) for t in mains}
+    team_slug.update({t.code: team_slug[t.parent] for t in league.teams if t.parent in team_slug})
     env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=True, undefined=StrictUndefined,
                       trim_blocks=True, lstrip_blocks=True)
     env.filters.update(num=num, nth=nth, short=short, day=day, dash=lambda v: DASH if v in (None, "") else v)
@@ -187,28 +190,27 @@ def site(league, out, base, now):
     page("power", "power.html", nav="power", weights=WEIGHTS,
          boards=[(config.SERIES[k], rows) for k, s in league.series.items() if (rows := power(s))])
 
-    def runs_in(t):
-        return " and ".join(s.name for k, s in config.SERIES.items() if any(x.series == k for x in t.seats))
-
     cards = []
-    for t in league.teams:
+    for t in mains:
+        runs = [x for x in league.teams if x.parent == t.code]
         squads, places = [], []
         for k, s in league.series.items():
-            seats = [(x, people[person(x.tag)]) for x in t.seats if x.series == k]
-            if seats:
-                seats.sort(key=lambda x: -(x[1]["rows"][k].points if k in x[1]["rows"] else 0))
-                squads.append((config.SERIES[k], seats))
-            for o in s.owners:
-                if o.team == t.code and k != "gn":
-                    places.append((config.SERIES[k], o, len(s.owners)))
-        wins = sum(p["rows"][info.key].wins for info, seats in squads for _, p in seats if info.key in p["rows"])
-        count = len({person(x.tag) for x in t.seats})
+            for x in [t, *runs]:
+                seats = [(seat, people[person(seat.tag)]) for seat in x.seats if seat.series == k]
+                if seats:
+                    seats.sort(key=lambda v: -(v[1]["rows"][k].points if k in v[1]["rows"] else 0))
+                    squads.append((config.SERIES[k], seats, x))
+                for o in s.owners:
+                    if o.team == x.code and k != "gn":
+                        places.append((config.SERIES[k], o, len(s.owners), x))
+        wins = sum(p["rows"][info.key].wins for info, seats, _ in squads for _, p in seats if info.key in p["rows"])
+        count = len({person(seat.tag) for x in [t, *runs] for seat in x.seats})
         line = f"{many(count, 'driver')}, {many(wins, 'win') if wins else 'no wins yet'} in Season {config.SEASON}"
-        cards.append((t, line))
-        page(f"teams/{team_slug[t.code]}", "team.html", nav="teams", t=t, line=line, squads=squads, places=places, runs_in=runs_in(t),
-             parent=next((x for x in league.teams if x.code == t.parent), None), runs=[(x, runs_in(x)) for x in league.teams if x.parent == t.code])
+        also = [f"Runs {x.name} in {' and '.join(s.name for k, s in config.SERIES.items() if any(seat.series == k for seat in x.seats))}" for x in runs]
+        cards.append((t, line, also))
+        page(f"teams/{team_slug[t.code]}", "team.html", nav="teams", t=t, line=line, also=also, squads=squads, places=places)
     cards.sort(key=lambda c: (c[0].code == "Solo", c[0].name.casefold()))  # solo drivers aren't a team, so they go last
-    page("teams", "teams.html", nav="teams", cards=cards, runs_in=runs_in)
+    page("teams", "teams.html", nav="teams", cards=cards)
 
     ranked = sorted(league.wins, key=lambda w: -w.wins)
     if not ranked:

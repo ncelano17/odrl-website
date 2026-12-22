@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import "base.html" as m with context %}
+{% macro banner(x) %}{% if x.logo %}<img class="banner" src="{{ base }}static/logos/{{ x.logo }}" alt="{{ x.name }}">{% else %}<strong class="banner">{{ x.name }}</strong>{% endif %}{% endmacro %}
 {% block title %}{{ t.name }}{% endblock %}
 {% block body %}
 <section class="hero"><div class="wrap">
@@ -7,16 +8,16 @@
 <div class="who">
 {% if t.logo %}<span class="plate pic big"><img src="{{ base }}static/logos/{{ t.logo }}" alt="{{ t.name }} logo"></span>{% else %}<span class="plate big" style="background: {{ t.color }}" aria-hidden="true">{{ t.plate }}</span>{% endif %}
 <div><h1>{{ t.name }}</h1><p class="intro">{{ line }}</p>
-{% if parent %}<p>{{ runs_in }} team of <a href="{{ base }}teams/{{ team_slug[parent.code] }}/">{{ parent.name }}</a></p>{% endif %}
-{% for x, where in runs %}<p>Parent team of <a href="{{ base }}teams/{{ team_slug[x.code] }}/">{{ x.name }}</a> in {{ where }}</p>{% endfor %}</div>
+{% for x in also %}<p>{{ x }}</p>{% endfor %}</div>
 </div>
-<div class="facts">
-{% for s, o, total in places %}<div style="border-color: {{ t.color }}"><div>{{ s.name }} owner points</div><b>{% if o.rank %}{{ o.rank|nth }} of {{ total }}{% else %}{{ ''|dash }}{% endif %}</b><div>{{ '%.2f'|format(o.points) }} points</div></div>{% endfor %}
+<div class="facts runs">
+{% for s, o, total, x in places %}<div>{% if x.code != t.code %}{{ banner(x) }}{% endif %}<div style="border-color: {{ t.color }}"><div>{{ s.name }} owner points</div><b>{% if o.rank %}{{ o.rank|nth }} of {{ total }}{% else %}{{ ''|dash }}{% endif %}</b><div>{{ '%.2f'|format(o.points) }} points</div></div></div>{% endfor %}
 </div>
 </div></section>
 <main class="wrap stack">
-{% for s, seats in squads %}
+{% for s, seats, x in squads %}
 <section>
+{% if x.code != t.code %}{{ banner(x) }}{% endif %}
 <h2>{{ s.name }} drivers</h2>
 <div class="scroll"><table class="fixed" style="min-width: 700px">
 <thead><tr><th scope="col" style="width: 8%">Car</th><th scope="col" style="width: 25%">Driver</th><th scope="col" class="n">Points</th><th scope="col" class="n">Wins</th><th scope="col" class="n" style="width: 16%">All-time wins</th><th scope="col" class="n">Starts</th><th scope="col" class="n">Top 5s</th><th scope="col" class="n">Top 10s</th></tr></thead>

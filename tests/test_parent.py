@@ -23,12 +23,26 @@ def test_the_truck_team_is_separate_from_its_parent(pages):
     assert league.series["trucks"].owners[0].team == "HLM" and league.series["nxt"].owners[0].team == "ILM"
 
 
-def test_the_pages_link_to_each_other(pages):
+def test_the_truck_team_is_shown_on_its_parents_page(pages):
     _, page = pages
-    assert 'Trucks team of <a href="/teams/ilm/">Iron Legion</a>' in page("teams/hlm")
-    assert 'Parent team of <a href="/teams/hlm/">High Line</a> in Trucks' in page("teams/ilm")
-    assert "Parent team" not in page("teams/hlm") and "Trucks team of" not in page("teams/ilm")
-    assert "Trucks team of Iron Legion" in page("teams")
+    ilm = page("teams/ilm")
+    assert "Runs High Line in Trucks" in ilm and "Trucks drivers" in ilm and "NXT drivers" in ilm
+    assert ilm.count('<strong class="banner">High Line</strong>') == 2  # over the owner points and over the drivers
+    assert ilm.index("NXT drivers") < ilm.rindex("High Line</strong>") < ilm.index("Trucks drivers")
+    assert "3 drivers" in ilm
+
+
+def test_it_has_no_page_or_card_of_its_own(pages, tmp_path):
+    _, page = pages
+    assert not (tmp_path / "teams/hlm").exists()
+    assert "/teams/hlm/" not in page("teams") and page("teams").count("<strong>High Line") == 0
+    assert '<a href="/teams/ilm/">HLM</a>' in page("trucks")
+
+
+def test_a_team_whose_parent_has_no_drivers_keeps_its_page(monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "teams", lambda: [config.TeamInfo("HLM", "HLM", ("HLM/ILM",), "High Line", "#ff8a80", "", "Gone")])
+    render.site(lg.build(mw.season(), mw.history(), {}), tmp_path, "/", NOW)
+    assert "High Line" in (tmp_path / "teams/hlm/index.html").read_text()
 
 
 def test_real_settings_link_high_line_to_iron_legion():
