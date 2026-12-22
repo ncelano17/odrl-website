@@ -13,4 +13,17 @@
 </div>
 <p class="note">Grand National drivers race for a manufacturer instead of a team, so they are on the <a href="{{ base }}gn/">Grand National page</a>.</p>
 </div></section>
+{% if retired %}
+<div class="wrap stack old">
+<section><h2>Retired teams</h2>
+<p class="note">These teams no longer race in ODRL, but their championships still count.</p>
+<div class="scroll"><table class="champs">
+<thead><tr><th scope="col">Team</th><th scope="col">Drivers' titles</th><th scope="col">Owners' titles</th></tr></thead>
+<tbody>
+{% for name, drove, owned in retired %}
+<tr><th scope="row">{{ name }}</th><td><b>{{ drove|length }}</b>{% for c in drove %}<small class="under">{{ c.driver }}, {{ c.series }} Season {{ c.season }}</small>{% endfor %}</td><td><b>{{ owned.values()|sum(start=[])|length }}</b>{% for s, n in owned.items() %}<small class="under">{{ s }} Season{{ '' if n|length == 1 else 's' }} {{ n|join(', ') }}</small>{% endfor %}</td></tr>
+{% endfor %}
+</tbody></table></div></section>
+</div>
+{% endif %}
 {% endblock %}

@@ -44,3 +44,23 @@ def test_the_real_team_list_has_the_older_names():
     past = {r["code"]: r["past"] for r in config._csv("teams.csv")}
     assert past["TBR"] == "Thunderbolt Racing"  # its own name, written shorter
     assert past["Seven One Five"] == "Dirty South Racing|Dawg House Racing"  # 715 inherits their championships
+
+
+def test_retired_teams_are_listed_on_the_teams_page(tmp_path, monkeypatch):
+    build(tmp_path, monkeypatch, [
+        ["NXT", 1, "Ace", "Iron Legion Motorsports", "Old Iron Racing"],  # both still racing
+        ["NXT", 2, "Bob", "Gone Racing", "Long Gone Racing"],
+        ["NXT", 3, "Cat", "gone racing", "Long Gone Racing"],
+        ["Trucks", 1, "Dan", "N/A", None],
+        ["Trucks", 2, "Eve", "Long Gone Racing", "Long Gone Racing"]])
+    raw = (tmp_path / "teams/index.html").read_text()
+    raw = raw[raw.index("Retired teams</h2>"):]
+    rows = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", r)).strip() for r in re.findall(r"<tr>(.*?)</tr>", raw, re.S)]
+    assert rows == ["Team Drivers' titles Owners' titles",
+                    "Long Gone Racing 1 Eve, Trucks Season 2 3 NXT Seasons 2, 3 Trucks Season 2",
+                    "Gone Racing 2 Cat, NXT Season 3 Bob, NXT Season 2 0"]
+
+
+def test_no_retired_teams_no_section(tmp_path, monkeypatch):
+    build(tmp_path, monkeypatch, [["NXT", 1, "Ace", "Iron Legion Motorsports", "N/A"]])
+    assert "Retired teams" not in (tmp_path / "teams/index.html").read_text()

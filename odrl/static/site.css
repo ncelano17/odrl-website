@@ -189,3 +189,6 @@ main details{margin-top:20px}main summary{cursor:pointer;font-weight:600;padding
 /* championships on a team page */
 .titles .two{gap:28px 64px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.titles .two p{margin:0 0 8px;font-size:18px}.titles .two p b{font:800 52px/1 'Saira Extra Condensed',sans-serif;color:var(--yellow);margin-right:6px}
 .titles ul{list-style:none;margin:0;padding:0}.titles li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid #333}.titles li span{color:#b8b8b8;text-align:right}
+
+/* retired teams */
+.old{padding-block:48px 64px}.old .note{margin:0 0 16px}.old .champs th:first-child{width:34%}.old .champs th:nth-child(2){width:auto}.old td{vertical-align:middle}

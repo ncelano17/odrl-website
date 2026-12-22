@@ -60,6 +60,18 @@ def titles(league, name, past=()):
     return drove, owned, older
 
 
+def retired(league):
+    """Teams in the Champions Hall that no longer race, as (name, drivers' champions, {series: seasons}), most titles first."""
+    racing = {person(n) for t in config.teams() for n in (t.name, *t.past)} | {"n/a", ""}
+    names = {}
+    for c in league.champions:
+        for n in (c.team, c.owner):
+            if person(n) not in racing:
+                names.setdefault(person(n), n.strip())
+    rows = [(n, *titles(league, n)[:2]) for n in names.values()]
+    return sorted(rows, key=lambda r: (-len(r[1]) - sum(map(len, r[2].values())), r[0].casefold()))
+
+
 def many(n, word):
     return f"{n} {word}{'' if n == 1 else 's'}"
 
@@ -255,7 +267,7 @@ def site(league, out, base, now):
         page(f"teams/{team_slug[t.code]}", "team.html", nav="teams", t=t, line=line, also=also, squads=squads, places=places,
              titles=None if t.code == "Solo" else titles(league, t.name, [n for x in [t, *runs] for n in ([] if x is t else [x.name]) + list(past.get(x.code, ()))]))
     cards.sort(key=lambda c: (c[0].code == "Solo", c[0].name.casefold()))  # solo drivers aren't a team, so they go last
-    page("teams", "teams.html", nav="teams", cards=cards)
+    page("teams", "teams.html", nav="teams", cards=cards, retired=retired(league))
 
     ranked = sorted(league.wins, key=lambda w: -w.wins)
     page("history", "history.html", nav="history", wins=ranked, total=sum(w.wins for w in ranked),
