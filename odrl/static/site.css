@@ -202,21 +202,21 @@ main details{margin-top:20px}main summary{cursor:pointer;font-weight:600;padding
 /* series page tabs */
 .tabbed>.pick{margin:0 0 -28px}.narrow{max-width:760px}.pens{max-width:760px}
 /* car numbers drawn in a team's own style; the class comes from the numbers column in data/teams.csv */
-@font-face{font-family:Legion;src:url(legion.woff2?v=2) format('woff2');font-display:swap}
-@font-face{font-family:Seven;src:url(seven.woff2?v=2) format('woff2');font-display:swap}
-@font-face{font-family:Brush;src:url(brush.woff2?v=2) format('woff2');font-display:swap}
-@font-face{font-family:Volt;src:url(volt.woff2) format('woff2');font-display:swap}
-@font-face{font-family:Mission;src:url(mission.woff2) format('woff2');font-display:swap}
-@font-face{font-family:Redline;src:url(redline.woff2) format('woff2');font-display:swap}
-@font-face{font-family:Bolt;src:url(bolt.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Legion;src:url(legion.woff2?v=3) format('woff2');font-display:swap}
+@font-face{font-family:Seven;src:url(seven.woff2?v=3) format('woff2');font-display:swap}
+@font-face{font-family:Brush;src:url(brush.woff2?v=3) format('woff2');font-display:swap}
+@font-face{font-family:Volt;src:url(volt.woff2?v=3) format('woff2');font-display:swap}
+@font-face{font-family:Mission;src:url(mission.woff2?v=3) format('woff2');font-display:swap}
+@font-face{font-family:Redline;src:url(redline.woff2?v=3) format('woff2');font-display:swap}
+@font-face{font-family:Bolt;src:url(bolt.woff2?v=3) format('woff2');font-display:swap}
 .legion{--face:Legion;--fill:#d42222;--line:#e6bd69;--edge:#5a0a0c}
 .volt{--face:Volt;--fill:#0f7dea;--line:#d8dce0;--edge:#0a2a4d}
 .mission{--face:Mission;--fill:#e3e9f0;--line:#1b66d8;--edge:#0a1f45}
 .redline{--face:Redline;--fill:#f3cf68;--line:#b01c16;--edge:#4a0a08}
-.bolt{--face:Bolt;--fill:#fff;--line:#f0b000;--edge:#0b3a75}
+.bolt{--face:Bolt;--fill:#6c737b;--line:#ffd61f;--edge:#0b3a75}
 .seven{--face:Seven;--fill:#fff;--line:#e8121c;--edge:#5a0a0c}
 .brush{--face:Brush}.reaper{--fill:#c81018;--line:#fff;--edge:#4d0709}
-.num{font:400 .92em/1 var(--face),'Saira Extra Condensed',sans-serif;color:var(--fill);letter-spacing:.06em;margin-right:-.06em;-webkit-text-stroke:.11em var(--line);paint-order:stroke fill;stroke-linejoin:round;display:inline-block}
+.num{font:400 .92em/1 var(--face),'Saira Extra Condensed',sans-serif;font-kerning:normal;color:var(--fill);letter-spacing:.06em;margin-right:-.06em;-webkit-text-stroke:.11em var(--line);paint-order:stroke fill;stroke-linejoin:round;display:inline-block}
 table .tag .no{min-width:40px}
 .carno.own{background:none!important;padding-inline:8px}.carno .num{font-size:.85em;-webkit-text-stroke-width:.075em;filter:drop-shadow(.03em .025em 0 var(--edge))}
 .pylon .num{font-size:.8em;-webkit-text-stroke-width:.09em}

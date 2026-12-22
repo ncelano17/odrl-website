@@ -63,3 +63,30 @@ def test_digits_sit_where_they_were_drawn(name):
     for digit in "0123456789":
         glyph = font.getBestCmap()[ord(digit)]
         assert font["hmtx"][glyph][1] == font["glyf"][glyph].xMin, digit
+
+
+@pytest.mark.parametrize("name", ["legion", "seven", "brush", "volt", "mission", "redline", "bolt"])
+def test_every_pair_of_digits_is_evenly_spaced(name):
+    ttLib = pytest.importorskip("fontTools.ttLib")
+    pytest.importorskip("brotli")
+    pytest.importorskip("shapely")
+    from shapely import affinity
+    from shapely.geometry import Polygon
+    font = ttLib.TTFont(Path(config.__file__).parent / "static" / f"{name}.woff2")
+    kern = {}
+    for lookup in font["GPOS"].table.LookupList.Lookup:
+        for sub in lookup.SubTable:
+            sub = getattr(sub, "ExtSubTable", sub)
+            for first, pairs in zip(sub.Coverage.glyphs, sub.PairSet):
+                for pair in pairs.PairValueRecord:
+                    kern[first, pair.SecondGlyph] = pair.Value1.XAdvance
+    shapes = {}
+    for digit in "0123456789":
+        points, ends, _ = font["glyf"]["d" + digit].getCoordinates(font["glyf"])
+        starts = [0] + [end + 1 for end in ends]
+        shapes["d" + digit] = max((Polygon(points[a:b + 1]).buffer(0) for a, b in zip(starts, ends)), key=lambda p: p.area)
+    for a in shapes:
+        for b in shapes:
+            step = font["hmtx"][a][0] + 60 + kern.get((a, b), 0)
+            gap = shapes[a].distance(affinity.translate(shapes[b], step, 0))
+            assert 94 <= gap <= 136, (a, b, round(gap))

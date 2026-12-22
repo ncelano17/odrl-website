@@ -139,7 +139,28 @@ def draw(pen,pts,hole,S,X):
         if i:pen.lineTo(o[0])
         if len(o)>1:pen.qCurveTo(o[1],o[2])
     pen.closePath()
-def font(name,G,S,X):  # S: slant, X: space before each digit
+def shape(glyph):
+    """The solid outline of a digit, holes ignored."""
+    xy,ends,_=glyph.getCoordinates(None);start,parts=0,[]
+    for e in ends: parts.append(Polygon(xy[start:e+1]).buffer(0));start=e+1
+    return max(parts,key=lambda p:p.area)
+def pairs(shapes,adv,low):
+    """How far to move the second digit of each pair so every pair looks equally far apart.
+    LETTER is the letter-spacing in site.css. No pair ends up closer than low or looser than 134."""
+    LETTER,EVEN,rows=60,150,range(40,700,30)
+    side=lambda s,i,none:[none if c.is_empty else c.bounds[i] for c in (s.intersection(LineString([(-999,y),(1999,y)])) for y in rows)]
+    right={c:side(s,2,None) for c,s in shapes.items()};left={c:side(s,0,None) for c,s in shapes.items()};out={}
+    for a in shapes:
+        for b in shapes:
+            w=adv['d'+a][0]+LETTER;gaps=[w+l-r for r,l in zip(right[a],left[b]) if r is not None and l is not None]
+            look=lambda k:sum(min(g+k,260) for g in gaps)/len(gaps)
+            near=lambda k:shapes[a].distance(affinity.translate(shapes[b],w+k,0))
+            k=next((k for k in range(200,-400,-2) if look(k)<=EVEN),0)
+            while near(k)<low: k+=2
+            while near(k)>134: k-=2
+            out[a,b]=k
+    return out
+def font(name,G,S,X,low=112):  # S: slant, X: space before each digit
     names=['.notdef']+['d'+c for c in G];gl={'.notdef':TTGlyphPen(None).glyph()};adv={'.notdef':(600,0)}
     for c,(w,outer,*holes) in G.items():
         p=TTGlyphPen(None);draw(p,outer,False,S,X)
@@ -147,6 +168,8 @@ def font(name,G,S,X):  # S: slant, X: space before each digit
         gl['d'+c]=p.glyph();adv['d'+c]=(w+75,30)
     f=FontBuilder(1000,isTTF=True);f.setupGlyphOrder(names);f.setupCharacterMap({ord(c):'d'+c for c in G});f.setupGlyf(gl);f.setupHorizontalMetrics({n:(w,getattr(f.font['glyf'][n],'xMin',0)) for n,(w,_) in adv.items()})
     f.setupHorizontalHeader(ascent=850,descent=-150);f.setupNameTable({'familyName':'ODRL '+name,'styleName':'Regular'});f.setupOS2(sTypoAscender=850,sTypoDescender=-150,usWinAscent=850,usWinDescent=150);f.setupPost()
+    kern=pairs({c:shape(f.font['glyf']['d'+c]) for c in G},adv,low)
+    f.addOpenTypeFeatures('feature kern {\n'+''.join(f'pos d{a} d{b} {k};\n' for (a,b),k in kern.items() if k)+'} kern;')
     f.font.flavor='woff2';f.save(f'odrl/static/{name}.woff2')
 font('legion',LEGION,.3,-67)
 font('seven',SEVEN,-.42,185)
@@ -154,4 +177,4 @@ font('brush',BRUSH,.45,-120)
 font('redline',RED,-.3,140)
 font('bolt',BOLT,.32,-75)
 font('volt',penned(VOLT,82,72),.25,-50)
-font('mission',penned(MISSION,84,74),.28,-60)
+font('mission',penned(MISSION,84,74),.28,-60,96)
