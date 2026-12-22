@@ -64,17 +64,17 @@ def test_power_counts_the_newest_race_most_and_skips_a_single_missed_race():
     s = series([[("a", 45), ("b", 36), ("c", 35)], [("c", 45), ("b", 36), ("a", 10)]])
     got = {p.tag: p for p in rank.power(s)}
     assert [p.tag for p in rank.power(s)] == ["c", "b", "a"]
-    assert got["c"].score == pytest.approx((5 * 45 + 4 * 35) / 9)
+    assert got["c"].recent == pytest.approx((5 * 45 + 4 * 35) / 9)
     assert got["c"].move == 2 and got["a"].move == -2 and got["c"].finishes == [1, 3]
     s = series([[("a", 45), ("b", 36)], [("b", 45)]])
     a = next(p for p in rank.power(s) if p.tag == "a")
-    assert a.score == 45 and a.finishes == [None, 1]
+    assert a.recent == 45 and a.finishes == [None, 1]
 
 
 def score(attended, tag="a"):
-    """The score of a driver who gets 40 points in each race marked 1 (oldest first) and misses the others."""
+    """The recent pace of a driver who gets 40 points in each race marked 1 (oldest first) and misses the others."""
     s = series([[("b", 20)] + ([(tag, 40)] if x == "1" else []) for x in attended])
-    return next(p for p in rank.power(s) if p.tag == tag).score
+    return next(p for p in rank.power(s) if p.tag == tag).recent
 
 
 def test_missing_races_in_a_row_drops_a_driver():
@@ -90,13 +90,67 @@ def test_a_start_and_park_counts_like_a_missed_race():
         for n in parked:
             s.races[n - 1].results[1].parked = True
         return {p.tag: p for p in rank.power(s)}
-    assert ranked([5])["a"].score == ranked([])["a"].score == 40  # one is skipped
-    assert ranked([4, 5])["a"].score == pytest.approx(40 * (3 + 2 + 1) / 15)  # two in a row count as zeros
+    assert ranked([5])["a"].recent == ranked([])["a"].recent == 40  # one is skipped
+    assert ranked([4, 5])["a"].recent == pytest.approx(40 * (3 + 2 + 1) / 15)  # two in a row count as zeros
     assert ranked([5])["a"].finishes == ["parked", 2, 2, 2, 2]
     assert "a" not in ranked([1, 2], races=2)  # someone who has only parked hasn't raced yet
     s = series([[("b", 20), ("a", 40)]] * 4 + [[("b", 20)]])
     s.races[3].results[1].parked = True  # parked, then missed
-    assert next(p for p in rank.power(s) if p.tag == "a").score == pytest.approx(40 * (3 + 2 + 1) / 15)
+    assert next(p for p in rank.power(s) if p.tag == "a").recent == pytest.approx(40 * (3 + 2 + 1) / 15)
+
+
+def test_the_score_is_40_season_40_recent_and_20_results():
+    # c wins both: best at everything. b is 2nd twice, a 3rd twice
+    got = {p.tag: p for p in rank.power(series([[("c", 45), ("b", 36), ("a", 35)]] * 2))}
+    assert got["c"].score == pytest.approx(100)
+    assert got["b"].score == pytest.approx(80 * 36 / 45 + 20 * 3 / 8)  # a win is 5, a top 5 is 2, a top 10 is 1
+    s = series([[("a", 40), ("b", 20)], [("b", 40), ("a", 20)]])
+    got = {p.tag: p for p in rank.power(s)}
+    assert (got["a"].season, got["b"].season) == (30, 30)
+    assert got["a"].recent == pytest.approx((5 * 20 + 4 * 40) / 9) and got["b"].recent == pytest.approx((5 * 40 + 4 * 20) / 9)
+
+
+def test_season_pace_reaches_past_the_last_five_races():
+    s = series([[("a", 60), ("b", 10)]] + [[("b", 30), ("a", 30)]] * 5)
+    got = {p.tag: p for p in rank.power(s)}
+    assert got["a"].recent == got["b"].recent == 30 and got["a"].season == 35 and got["b"].season == pytest.approx(160 / 6)
+
+
+def test_stage_points_get_a_fifth_more():
+    s = series([[("a", 45), ("b", 45)]])
+    x = s.races[0].results[1]
+    x.stage1, x.stage2, x.total = 10, 5, 45
+    assert {p.tag: p.season for p in rank.power(s)} == {"a": 45, "b": 48}
+
+
+def test_results_count_wins_top_fives_top_tens_stage_wins_and_poles():
+    s = series([[(f"d{i}", 60 - i) for i in range(1, 13)]])
+    s.races[0].stage_winners, s.races[0].pole = [(1, "D6"), (2, "d11")], "d2"
+    got = {p.tag: p.results for p in rank.power(s)}
+    assert [got[f"d{i}"] for i in (1, 2, 5, 6, 10, 11, 12)] == [8, 4, 3, 2, 1, 1, 0]
+
+
+def test_missed_races_and_start_and_parks_count_the_same_in_every_part():
+    def a(attended, parked=()):
+        s = series([[("a", 40), ("b", 20)] if x == "1" else [("b", 20)] for x in attended])
+        for n in parked:
+            s.races[n - 1].results[0].parked = True
+            s.races[n - 1].stage_winners, s.races[n - 1].pole = [(1, "a")], "a"
+        p = next(p for p in rank.power(s) if p.tag == "a")
+        return p.season, p.recent, p.results
+    assert a("1111") == a("1110") == a("1111", [4]) == (40, 40, 8)  # one is skipped, and nothing earned while parking counts
+    assert a("1100") == a("1111", [3, 4]) and a("1100")[0] == 20 and a("1100")[2] == 4
+    assert a("1110", [3]) == a("1100")
+
+
+def test_ties_go_to_the_driver_higher_in_points():
+    s = series([[("a", 40), ("b", 40)], [("b", 40), ("a", 40)]], [("a", 1, 5)])
+    s.races[0].results[1].pos = s.races[1].results[1].pos = 1
+    assert [(p.tag, p.points_rank) for p in rank.power(s)] == [("b", 1), ("a", 2)]
+
+
+def test_a_series_with_nothing_but_zeros():
+    assert [p.score for p in rank.power(series([[(f"d{i}", 0) for i in range(12)]]))][-1] == 0
 
 
 def test_the_power_page_marks_a_start_and_park(league, tmp_path):
@@ -107,10 +161,10 @@ def test_the_power_page_marks_a_start_and_park(league, tmp_path):
     assert '<abbr title="Start and park">S&amp;P</abbr>' in (tmp_path / "power/index.html").read_text()
 
 
-def test_power_uses_only_the_last_five_races_and_real_races():
+def test_recent_pace_uses_only_the_last_five_races_and_real_races():
     s = series([[("old", 60), ("a", 1)]] + [[("a", 30), ("b", 20)]] * 5)
     old = next(p for p in rank.power(s) if p.tag == "old")
-    assert old.score == 0 and len(old.finishes) == 5
+    assert old.recent == 0 < old.score and len(old.finishes) == 5
     assert rank.power(series([[("a", 45)]], kind="duel")) == []
 
 

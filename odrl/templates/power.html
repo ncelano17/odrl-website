@@ -4,8 +4,8 @@
 {% block body %}
 <section class="hero"><div class="wrap">
 <h1>Power rankings</h1>
-<p class="intro">Who is running best right now. The score is a driver's average points per race over the last {{ weights|length }} races, with the newest race counting most. Missing one race is fine, but missing two or more in a row counts as zeros. A start and park (S&amp;P) is treated as a missed race.</p>
-{% if boards %}<p class="jump">{% for s, rows in boards %}<a class="btn" href="#{{ s.key }}">{{ s.name }}</a>{% endfor %}</p>{% endif %}
+<p class="intro">Who is running best right now, from this season's races only. The best possible score is 100. Missing one race is fine, but missing two or more in a row counts as zeros. A start and park (S&amp;P) is treated as a missed race.</p>
+{% if boards %}<p class="jump">{% for s, rows in boards %}<a class="btn" href="#{{ s.key }}">{{ s.name }}</a>{% endfor %}<a class="how-link" href="#how">How the score works</a></p>{% endif %}
 </div></section>
 <main class="wrap stack">
 {% for s, rows in boards %}
@@ -23,6 +23,15 @@
 {% else %}
 <p>Power rankings start after the first points race.</p>
 {% endfor %}
-{% if boards %}<p class="note">Points include stage points. Races driven as a substitute and points penalties are left out. Move shows places gained or lost since the race before.</p>{% endif %}
+{% if boards %}<section id="how">
+<h2>How the score works</h2>
+<ul class="how">
+<li><b>{{ shares[0] }}%</b><span><strong>Season pace.</strong> Average points per race this season.</span></li>
+<li><b>{{ shares[1] }}%</b><span><strong>Recent pace.</strong> Average points over the last {{ weights|length }} races, with the newest race counting most.</span></li>
+<li><b>{{ shares[2] }}%</b><span><strong>Results.</strong> A win earns {{ results['win'] }}, a top 5 earns {{ results['top 5'] }}, and a top 10, stage win or pole earns {{ results['top 10'] }}, averaged per race. A win is also a top 5 and a top 10.</span></li>
+</ul>
+<p>Each part is compared with the best driver in that series. Stage points count 20% extra. Ties go to the driver higher in points.</p>
+<p class="note">Races driven as a substitute and points penalties are left out. Grand National has no stages or poles to count. Move shows places gained or lost since the race before.</p>
+</section>{% endif %}
 </main>
 {% endblock %}

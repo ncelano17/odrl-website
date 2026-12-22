@@ -20,7 +20,7 @@ Shows standings, races, drivers, teams and history straight from the league's Go
 | Add a team logo | Put the picture in `odrl/static/logos/`, then type its file name in the `logo` column of `data/teams.csv` |
 | Change how many drivers the points ticker shows | `[:10]` on the `ranks` line in `odrl/render.py` |
 | Change the ticker speed | The `25` in `odrl/static/ticker.js` (pixels a second, lower is slower) |
-| Change the power rankings | `WEIGHTS` in `odrl/rank.py`: how much each recent race counts, newest first |
+| Change the power rankings | The settings at the top of `odrl/rank.py`: the share each part gets, how much each recent race counts, the stage points bonus, and what a win, top 5, top 10, stage win or pole earns |
 | Change a team's name or color | Edit `data/teams.csv` |
 | Link a team to its parent team | Type the parent's code in the `parent` column of `data/teams.csv`. The team is then shown on the parent's page, under its own logo |
 | Link a driver to their all-time wins | Add a line to `data/names.csv`: this season's gamertag, then the one in the all-time list |

@@ -12,7 +12,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from . import config
 from .league import person
-from .rank import WEIGHTS, bubble, moves, points_races, power
+from .rank import RESULTS, SHARES, WEIGHTS, bubble, moves, points_races, power
 
 ET = ZoneInfo("America/New_York")
 HERE = Path(__file__).parent
@@ -216,7 +216,7 @@ def site(league, out, base, now):
     coming, finished = schedule(league, now)
     page("schedule", "schedule.html", nav="schedule", coming=coming, finished=finished, clock=clock)
 
-    page("power", "power.html", nav="power", weights=WEIGHTS,
+    page("power", "power.html", nav="power", weights=WEIGHTS, shares=SHARES, results=RESULTS,
          boards=[(config.SERIES[k], rows) for k, s in league.series.items() if (rows := power(s))])
 
     cards = []
