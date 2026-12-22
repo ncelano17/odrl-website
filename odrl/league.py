@@ -117,6 +117,7 @@ class Champion:
     season: str
     driver: str
     owner: str
+    team: str = ""
 
 
 WIN_COLUMNS = ["Premier", "NXT", "Hybrid", "Xfinity", "Trucks", "Grand National"]
@@ -408,10 +409,11 @@ def _history(wb, names):
             seen.add((person(w.tag), w.wins))
             wins.append(w)
     champs = []
-    for r in tables.read(tables.tab(wb, "Champions Hall"), ["Series", "Season", "Drivers Champion", "Owners Champion"], "Series"):
+    for r in tables.read(tables.tab(wb, "Champions Hall"), ["Series", "Season", "Drivers Champion", "Drivers Team", "Owners Champion"], "Series"):
         if r["Drivers Champion"] is not None:
             at = f"Champions Hall, row {r['row']}"
-            champs.append(Champion(str(r["Series"]), str(r["Season"] or ""), names.check(r["Drivers Champion"], at), str(r["Owners Champion"] or "")))
+            champs.append(Champion(str(r["Series"]), str(r["Season"] or ""), names.check(r["Drivers Champion"], at), str(r["Owners Champion"] or ""),
+                                   str(r["Drivers Team"] or "")))
     return wins, champs
 
 

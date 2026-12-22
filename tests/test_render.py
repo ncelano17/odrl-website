@@ -165,3 +165,18 @@ def test_a_team_without_a_logo_shows_its_letters_in_colour_on_black(site):
     for page in ("teams/index.html", "teams/ilm/index.html", "premier/index.html"):
         raw = (site / page).read_text()
         assert re.search(r'class="(plate|badge)[^"]*" style="color: #ffcdd2"', raw) and not re.search(r'class="(plate|badge)[^"]*" style="background', raw)
+
+
+def test_champions_show_the_drivers_team_in_small_print_under_the_name(tmp_path):
+    season, history = mw.season(), mw.history()
+    ch = history["Champions Hall"]
+    for i, v in enumerate(["NXT", 1, "Solo Ace", "N/A", "N/A"]):
+        ch.cell(4, 2 + i, v)
+    for i, v in enumerate(["NXT", 2, "Blank Ace"]):
+        ch.cell(5, 2 + i, v)
+    render.site(lg.build(season, history, {}), tmp_path, "/", NOW)
+    raw = (tmp_path / "history/index.html").read_text()
+    table = raw[raw.index("Champions</h2>"):]
+    assert '<th scope="row">xAcex<small class="under">Some Team</small></th>' in table
+    assert '<th scope="row">Solo Ace</th>' in table and '<th scope="row">Blank Ace</th>' in table
+    assert table.count('scope="col"') == 4  # no column of its own
