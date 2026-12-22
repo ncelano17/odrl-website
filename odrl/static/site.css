@@ -214,8 +214,8 @@ main details{margin-top:20px}main summary{cursor:pointer;font-weight:600;padding
 .mission{--face:Mission;--fill:#e3e9f0;--line:#1b66d8;--edge:#0a1f45}
 .redline{--face:Redline;--fill:#f3cf68;--line:#b01c16;--edge:#4a0a08}
 .bolt{--face:Bolt;--fill:#6c737b;--line:#ffd61f;--edge:#0b3a75}
-.seven{--face:Seven;--fill:#fff;--line:#e8121c;--edge:#5a0a0c}
-.brush{--face:Brush}.reaper{--fill:#c81018;--line:#fff;--edge:#4d0709}
+.seven{--face:Seven;--fill:#e8121c;--line:#fff;--edge:#5a0a0c}
+.brush{--face:Brush}.reaper{--fill:#fff;--line:#d9121b;--edge:#4d0709}
 .num{font:400 .92em/1 var(--face),'Saira Extra Condensed',sans-serif;font-kerning:normal;color:var(--fill);letter-spacing:.06em;margin-right:-.06em;-webkit-text-stroke:.11em var(--line);paint-order:stroke fill;stroke-linejoin:round;display:inline-block}
 table .tag .no{min-width:40px}
 .carno.own{background:none!important;padding-inline:8px}.carno .num{font-size:.85em;-webkit-text-stroke-width:.075em;filter:drop-shadow(.03em .025em 0 var(--edge))}
