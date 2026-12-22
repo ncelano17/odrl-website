@@ -275,6 +275,7 @@ def test_bubble_and_behind_on_the_page(league, tmp_path, browser):  # noqa: F811
     p = c.new_page()
     p.set_default_timeout(4000)
     p.goto("http://localhost:4173/nxt/")
+    p.get_by_role("button", name="Playoff bubble").click()
     ends = lambda q: [x.split()[-1] for x in p.locator(q + " tbody tr").all_inner_texts()]  # noqa: E731
     assert ends(".bubble .in") == ["+40", "+32", "+24", "+16", "+8"]
     assert ends(".bubble .out") == ["\u22128", "\u221216", "\u221224", "\u221232", "\u221240"]
@@ -282,6 +283,7 @@ def test_bubble_and_behind_on_the_page(league, tmp_path, browser):  # noqa: F811
     assert not p.locator(".bubble details table").is_visible()
     p.locator(".bubble summary").click()
     assert ends(".bubble details") == ["\u221248", "\u221256", "\u221264"]
+    p.get_by_role("button", name="Driver standings").click()
     behind = lambda: [r.locator("td").nth(3).inner_text() for r in p.locator(".sortable tbody tr").all()[:3]]  # noqa: E731
     assert behind() == ["Leader", "\u22128", "\u221216"]
     p.get_by_role("button", name="Behind", exact=True).click()

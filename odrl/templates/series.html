@@ -2,6 +2,11 @@
 {% import "base.html" as m with context %}
 {% macro cut(rows, head, sign) %}<table><thead><tr><th scope="col">Pos</th><th scope="col">Driver</th><th scope="col" class="n">Points</th><th scope="col" class="n">{{ head }}</th></tr></thead>
 <tbody>{% for d, gap in rows %}<tr><td>{{ d.rank }}</td><th scope="row">{{ m.tag(d.tag, d.team, d.car) }}</th><td class="n">{{ d.points|num }}</td><td class="n strong">{% if gap is none %}Too few starts{% elif gap %}{{ sign }}{{ gap|num }}{% else %}Tied{% endif %}</td></tr>{% endfor %}</tbody></table>{% endmacro %}
+{% macro lost(pens) %}{% if pens %}
+<h3>Points penalties</h3>
+<table class="pens"><thead><tr><th scope="col">Who</th><th scope="col" class="n">Round</th><th scope="col" class="n">Points lost</th></tr></thead>
+<tbody>{% for p in pens %}<tr><th scope="row">{% if p.who in team_slug %}{{ m.team(p.who) }}{% else %}{{ m.driver(p.who) }}{% endif %}</th><td class="n">{{ p.round|num }}</td><td class="n">{{ p.points|num }}</td></tr>{% endfor %}</tbody></table>
+{% endif %}{% endmacro %}
 {% block title %}{{ info.name }}{% endblock %}
 {% block body %}
 {% set ranked = s.drivers|selectattr('rank')|list %}
@@ -28,19 +33,14 @@
 </div>
 {% endif %}
 </div></section>
-<main class="wrap stack">
-{% if bubble %}
-<section class="bubble">
-<h2>Playoff bubble</h2>
-<p>The top {{ bubble.inside|length }} in points {% if bubble.left %}after {{ bubble.track|short }} make the playoffs. {{ many(bubble.left, 'race') }} to go.{% else %}after {{ bubble.track|short }} made the playoffs.{% endif %}</p>
-<div class="two">
-<div class="in"><h3>Last ones in</h3>{{ cut(bubble.inside[-5:], 'Ahead', '+') }}</div>
-<div class="out"><h3>Outside looking in</h3>{{ cut(bubble.outside[:5], 'Behind', MINUS) }}</div>
+<main class="wrap stack tabbed">
+<div class="pick" role="group" aria-label="Show" hidden>
+<button type="button" data-show="drivers" aria-pressed="true">Driver standings</button>
+<button type="button" data-show="owners" aria-pressed="false">{{ 'Owner standings' if info.has_stages else 'Manufacturer standings' }}</button>
+{% if bubble %}<button type="button" data-show="bubble" aria-pressed="false">Playoff bubble</button>
+{% endif %}<button type="button" data-show="schedule" aria-pressed="false">Schedule</button>
 </div>
-{% if bubble.outside|length > 5 %}<details><summary>Show everyone else outside ({{ bubble.outside|length - 5 }})</summary>{{ cut(bubble.outside[5:], 'Behind', MINUS) }}</details>{% endif %}
-</section>
-{% endif %}
-<section>
+<section data-view="drivers">
 <div class="headrow"><h2>Driver standings</h2>{% if last %}<a href="{{ base }}power/#{{ info.key }}">See power rankings</a>{% endif %}</div>
 <div class="scroll"><table class="sortable" data-find="Find a driver" style="min-width: {{ 1140 if info.has_stages else 940 }}px">
 <thead><tr><th scope="col">Pos</th><th scope="col">Move</th><th scope="col">Driver</th><th scope="col" class="n">Points</th><th scope="col" class="n">Behind</th><th scope="col" class="gap">{{ 'Team' if info.has_stages else 'Make' }}</th><th scope="col" class="lic">License</th><th scope="col" class="n">Starts</th><th scope="col" class="n">Start &amp; parks</th><th scope="col" class="n">Wins</th>{% if info.has_stages %}<th scope="col" class="n">Stage wins</th>{% endif %}<th scope="col" class="n">Top 5s</th><th scope="col" class="n">Top 10s</th>{% if info.has_stages %}<th scope="col" class="n">Playoff pts</th>{% endif %}</tr></thead>
@@ -52,20 +52,26 @@
 {% endfor %}
 </tbody></table></div>
 <details><summary>What the licenses mean</summary><ul class="key">{% for g, means in config.LICENSES.items() %}<li>{{ m.grade(g) }}<span>{{ means }}</span></li>{% endfor %}</ul></details>
+{{ lost(s.penalties|rejectattr('who', 'in', team_slug)|list) }}
 </section>
-<div class="two">
-<section>
+<section class="narrow" data-view="owners">
 <h2>{{ 'Owner standings' if info.has_stages else 'Manufacturer standings' }}</h2>
 {% for o in s.owners %}
 <div class="bar"><div><span>{{ m.team(o.team) }}</span><span>{{ '%.2f'|format(o.points) }}</span></div><div class="tach"><i style="width: {{ '%.1f'|format(100 - 100 * o.points / best if best else 100) }}%"></i></div></div>
 {% endfor %}
-{% if s.penalties %}
-<h3>Points penalties</h3>
-<table><thead><tr><th scope="col">Who</th><th scope="col" class="n">Round</th><th scope="col" class="n">Points lost</th></tr></thead>
-<tbody>{% for p in s.penalties %}<tr><th scope="row">{% if p.who in team_slug %}{{ m.team(p.who) }}{% else %}{{ m.driver(p.who) }}{% endif %}</th><td class="n">{{ p.round|num }}</td><td class="n">{{ p.points|num }}</td></tr>{% endfor %}</tbody></table>
-{% endif %}
+{{ lost(s.penalties|selectattr('who', 'in', team_slug)|list) }}</section>
+{% if bubble %}
+<section class="bubble" data-view="bubble">
+<h2>Playoff bubble</h2>
+<p>The top {{ bubble.inside|length }} in points {% if bubble.left %}after {{ bubble.track|short }} make the playoffs. {{ many(bubble.left, 'race') }} to go.{% else %}after {{ bubble.track|short }} made the playoffs.{% endif %}</p>
+<div class="two">
+<div class="in"><h3>Last ones in</h3>{{ cut(bubble.inside[-5:], 'Ahead', '+') }}</div>
+<div class="out"><h3>Outside looking in</h3>{{ cut(bubble.outside[:5], 'Behind', MINUS) }}</div>
+</div>
+{% if bubble.outside|length > 5 %}<details><summary>Show everyone else outside ({{ bubble.outside|length - 5 }})</summary>{{ cut(bubble.outside[5:], 'Behind', MINUS) }}</details>{% endif %}
 </section>
-<section>
+{% endif %}
+<section class="narrow" data-view="schedule">
 <div class="headrow"><h2>Schedule</h2><a href="{{ base }}schedule/#{{ info.key }}">See the full schedule</a></div>
 <ul class="sched">
 {% for r in s.races %}
@@ -74,7 +80,7 @@
 {% endfor %}
 </ul>
 </section>
-</div>
 </main>
+<script src="{{ base }}static/tabs.js?v={{ version }}" defer></script>
 <script src="{{ base }}static/table.js?v={{ version }}" defer></script>
 {% endblock %}

@@ -5,11 +5,11 @@
 {% if wins %}<p class="intro">{{ many(wins|length, 'driver') }} {{ 'has' if wins|length == 1 else 'have' }} combined for {{ many(total, 'win') }} across every ODRL series.</p>{% endif %}
 
 <div class="pick" role="group" aria-label="Show" hidden>
-<button type="button" data-show="" aria-pressed="true">All-time wins</button>
+<button type="button" data-show="wins" aria-pressed="true">All-time wins</button>
 <button type="button" data-show="champions" aria-pressed="false">Champions Hall</button>
 </div>
 </div></section>
-<main class="wrap stack" id="history">
+<main class="wrap stack">
 <section data-view="wins">
 <h2>All-time wins</h2>
 <div class="scroll"><table class="wins">
@@ -36,5 +36,6 @@
 </tbody></table></div>
 </section>
 </main>
+<script src="{{ base }}static/tabs.js?v={{ version }}" defer></script>
 <script src="{{ base }}static/history.js?v={{ version }}" defer></script>
 {% endblock %}

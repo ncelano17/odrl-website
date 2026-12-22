@@ -69,6 +69,7 @@ def test_filter(pages):  # noqa: F811
     p.get_by_role("button", name="All").click()
     assert len(shown(p)) == 4 and "#" not in p.url and not p.faults
     p.goto("http://localhost:4173/nxt/")
+    p.get_by_role("button", name="Schedule", exact=True).click()
     p.get_by_role("link", name="See the full schedule").click()
     p.locator('.pick [data-show=nxt][aria-pressed=true]').wait_for()
     assert shown(p) == {"nxt"}

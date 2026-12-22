@@ -198,3 +198,6 @@ main details{margin-top:20px}main summary{cursor:pointer;font-weight:600;padding
 .whybtn{min-width:36px;min-height:44px;padding:0;background:none;border:0;color:#b8b8b8;cursor:pointer;vertical-align:middle}.whybtn:hover{color:var(--yellow)}
 .whybtn::before{content:'';display:inline-block;width:8px;height:8px;border:solid;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.whybtn[aria-expanded=true]::before{transform:translateY(2px) rotate(225deg)}
 .why td{height:auto;padding:0 8px 14px}.why p{position:sticky;left:8px;margin:0;width:fit-content;max-width:min(80ch,calc(100vw - 56px));color:#d6d6d6;font-size:15px;line-height:1.5}
+
+/* series page tabs */
+.tabbed>.pick{margin:0 0 -28px}.narrow{max-width:760px}.pens{max-width:760px}
