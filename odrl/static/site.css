@@ -95,13 +95,13 @@ tbody a{display:inline-flex;align-items:center;min-height:44px}
 .stats dd{margin:0;font:800 52px/1 'Saira Extra Condensed',sans-serif}
 .teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:32px 24px}
 .teams a{display:flex;flex-direction:column;text-decoration:none}.teams strong{font-size:18px;font-weight:600;margin-top:10px}.teams a:hover strong{text-decoration:underline}
-.plate{display:flex;align-items:center;justify-content:center;height:190px;border-radius:6px;color:#000;font:italic 800 92px/1 'Saira Extra Condensed','Arial Narrow',sans-serif;overflow:hidden}
+.plate{display:flex;align-items:center;justify-content:center;height:190px;border-radius:6px;background:#000;border:1px solid #3d3d3d;font:italic 800 92px/1 'Saira Extra Condensed','Arial Narrow',sans-serif;overflow:hidden}
 .plate.big{width:320px;max-width:100%;height:220px;font-size:110px}
-.plate.pic{background:#000;border:1px solid #3d3d3d}.plate img{width:92%;height:92%;object-fit:contain}
+.plate img{width:92%;height:92%;object-fit:contain}
 footer .wrap{padding-top:28px;padding-bottom:28px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px}
 /* driver tags: team logo, car number, gamertag */
 .tag{display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
-.badge{flex:none;display:inline-flex;align-items:center;justify-content:center;width:46px;height:34px;border-radius:4px;overflow:hidden;color:#000;font:italic 800 20px/1 'Saira Extra Condensed',sans-serif}
+.badge{flex:none;display:inline-flex;align-items:center;justify-content:center;width:46px;height:34px;border-radius:4px;overflow:hidden;background:#000;font:italic 800 20px/1 'Saira Extra Condensed',sans-serif}
 .badge img{width:100%;height:100%;object-fit:contain}
 .tag .no{font:800 24px/1 'Saira Extra Condensed',sans-serif;color:var(--yellow);min-width:26px;text-align:center}
 .facts .tag{display:flex;white-space:normal}
@@ -132,7 +132,7 @@ footer .wrap{padding-top:28px;padding-bottom:28px;display:flex;flex-wrap:wrap;ju
 .sortable th[aria-sort] button::after{content:' \25B2' / '';font-size:10px}.sortable th[aria-sort=descending] button::after{content:' \25BC' / ''}
 .how-link{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 .how{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:14px;max-width:75ch}.how li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:baseline}.how b{font:800 34px/1 'Saira Extra Condensed',sans-serif;color:var(--yellow)}
-/* driver panel, slides in over the page */
+/* driver and team panel, slides in over the page */
 html:has(.panel[open]){overflow:hidden}
 .panel{position:fixed;inset:0 0 0 auto;width:min(760px,100vw);max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;border-left:4px solid var(--yellow);background:#121212;color:#fff;overflow-y:auto;overscroll-behavior:contain;animation:slide .28s ease-out}
 .panel::backdrop{background:rgb(0 0 0/.65);animation:dim .28s}
@@ -143,6 +143,7 @@ html:has(.panel[open]){overflow:hidden}
 .panelbar button{font:600 16px Saira,Arial,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:4px;background:var(--yellow);color:#000;cursor:pointer}
 .panel .hero .wrap{padding-top:24px;padding-bottom:28px}.panel main.wrap{padding-top:32px;padding-bottom:40px;gap:40px}.panel h1{font-size:52px}
 .panel .carno{font-size:84px;padding:4px 20px}.panel .plate.mid{width:150px;height:104px}.panel .who{gap:16px 20px}.panel .stats div{justify-content:flex-end}.panel .stats dd{font-size:42px}.panel .stats{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:16px}
+.panel .back{display:none}.panel .plate.big{width:200px;height:138px;font-size:72px}.panel table.fixed{min-width:640px!important}.panel table.fixed :is(th,td){padding-inline:6px}
 .loading{padding-top:32px}
 @media (max-width:760px){.panel{border-left:0}}
 @media (prefers-reduced-motion:reduce){.panel,.panel::backdrop,.panel.leaving,.panel.leaving::backdrop{animation:none}}

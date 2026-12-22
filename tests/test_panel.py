@@ -87,3 +87,30 @@ def test_on_a_phone_it_fills_the_screen_and_fits(pages):  # noqa: F811
     assert p.locator(".panel").bounding_box()["width"] == 390
     assert p.evaluate("(e => e.scrollWidth - e.clientWidth)(document.querySelector('.panel'))") <= 0
     p.keyboard.press("Escape"); shut(p)
+
+
+@pytest.mark.parametrize("path, pick", [("premier/", ".sortable tbody"), ("teams/", ".teams"), ("premier/", ".strip")])
+def test_teams_slide_in_too(pages, path, pick):  # noqa: F811
+    p = pages(path)
+    url = p.url
+    p.locator(pick + ' a[href$="/teams/ilm/"]').first.click()
+    d = p.get_by_role("dialog", name="Iron Legion Motorsports")
+    d.locator("table").first.wait_for(); settle(p)
+    assert "Premier drivers" in d.inner_text() and p.url == url
+    assert not d.get_by_role("link", name="All teams").is_visible()  # closing does that job
+    p.keyboard.press("Escape"); shut(p)
+    assert not p.faults
+
+
+def test_moving_between_a_team_and_its_drivers_stays_in_the_panel(pages):  # noqa: F811
+    p = pages("premier/")
+    head = lambda name: p.locator(".panel h1", has_text=name).wait_for()
+    start = p.evaluate("history.length")
+    p.locator('.sortable tbody a[href$="/teams/ilm/"]').first.click(); head("Iron Legion")
+    p.locator(".panel").get_by_role("link", name="Cat", exact=True).first.click(); head("Cat")
+    assert p.url.endswith("/premier/")
+    p.go_back(); head("Iron Legion")
+    p.locator(".panel").get_by_role("link", name="Cat", exact=True).first.click(); head("Cat"); settle(p)
+    p.get_by_role("button", name="Close").click(); shut(p)  # closes the lot, not one step
+    assert p.evaluate("history.state") is None and p.evaluate("history.length") == start + 2
+    assert p.url.endswith("/premier/") and not p.faults

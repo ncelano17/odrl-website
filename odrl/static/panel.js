@@ -1,4 +1,4 @@
-// Slides a driver's page in over the current one. Without it, or in a new tab, driver links open the page itself.
+// Slides a driver's or team's page in over the current one. Without it, or in a new tab, the links open the page itself.
 (function () {
   if (!window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) return;
   var panel = document.createElement('dialog'), bar = document.createElement('div'), full = document.createElement('a');
@@ -24,10 +24,10 @@
     }
     return pages[url];
   }
-  function open(url, name) {
+  function open(url) {
     current = url;
     full.href = url;
-    panel.setAttribute('aria-label', name);
+    panel.setAttribute('aria-label', 'Loading');
     body.innerHTML = '<p class="wrap loading" role="status">Loading</p>';
     panel.classList.remove('leaving');
     if (!panel.open) {
@@ -38,6 +38,7 @@
     load(url).then(function (parts) {
       if (current !== url) return;
       body.replaceChildren.apply(body, parts.map(function (e) { return document.importNode(e, true); }));
+      panel.setAttribute('aria-label', body.querySelector('h1').textContent);
       panel.scrollTop = 0;
     }).catch(function () { if (current === url) location.href = url; });
   }
@@ -49,25 +50,25 @@
       if (panel.classList.contains('leaving')) panel.close();
     });
   }
-  // the Back button closes the panel, so every other way of closing it goes back too
-  function back() { if (history.state && history.state.driver) history.back(); else leave(); }
+  // Back steps through what was opened and then closes the panel, so every other way of closing it goes all the way back
+  function back() { if (history.state && history.state.panel) history.go(-history.state.depth); else leave(); }
 
   panel.addEventListener('close', function () { document.body.style.paddingRight = ''; });
 
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a');
     if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (a === full || a.origin !== location.origin || !/\/drivers\/[^/]+\/$/.test(a.pathname) || a.pathname === location.pathname) return;
+    if (a === full || a.origin !== location.origin || !/\/(drivers|teams)\/[^/]+\/$/.test(a.pathname) || a.pathname === location.pathname) return;
     e.preventDefault();
-    var state = { driver: a.href, name: a.textContent.trim() };
-    history[panel.open ? 'replaceState' : 'pushState'](state, '');
-    open(state.driver, state.name);
+    var depth = panel.open && history.state ? history.state.depth + 1 : 1;
+    history.pushState({ panel: a.href, depth: depth }, '');
+    open(a.href);
   });
   close.addEventListener('click', back);
   panel.addEventListener('cancel', function (e) { e.preventDefault(); back(); });
   panel.addEventListener('click', function (e) { if (e.target === panel && e.clientX < panel.getBoundingClientRect().left) back(); });
   addEventListener('popstate', function () {
-    if (history.state && history.state.driver) open(history.state.driver, history.state.name); else leave();
+    if (history.state && history.state.panel) open(history.state.panel); else leave();
   });
-  if (history.state && history.state.driver) open(history.state.driver, history.state.name);
+  if (history.state && history.state.panel) open(history.state.panel);
 })();

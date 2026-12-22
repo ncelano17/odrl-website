@@ -7,7 +7,7 @@
 <div class="teams">
 {% for t, line, also in cards %}
 <a href="{{ base }}teams/{{ team_slug[t.code] }}/">
-{% if t.logo %}<span class="plate pic"><img src="{{ base }}static/logos/{{ t.logo }}" alt=""></span>{% else %}<span class="plate" style="background: {{ t.color }}" aria-hidden="true">{{ t.plate }}</span>{% endif %}
+{% if t.logo %}<span class="plate pic"><img src="{{ base }}static/logos/{{ t.logo }}" alt=""></span>{% else %}<span class="plate" style="color: {{ t.color }}" aria-hidden="true">{{ t.plate }}</span>{% endif %}
 <strong>{{ t.name }}</strong><small>{{ line }}</small>{% for x in also %}<small>{{ x }}</small>{% endfor %}</a>
 {% endfor %}
 </div>

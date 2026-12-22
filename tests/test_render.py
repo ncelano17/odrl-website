@@ -159,3 +159,9 @@ def test_champion_without_an_owner_shows_a_dash(tmp_path):
     render.site(lg.build(mw.season(), wb, {}), tmp_path, "/", NOW)
     champs = (tmp_path / "history/index.html").read_text().split("Champions</h2>")[1]
     assert "<td>\N{EN DASH}</td>" in champs
+
+
+def test_a_team_without_a_logo_shows_its_letters_in_colour_on_black(site):
+    for page in ("teams/index.html", "teams/ilm/index.html", "premier/index.html"):
+        raw = (site / page).read_text()
+        assert re.search(r'class="(plate|badge)[^"]*" style="color: #ffcdd2"', raw) and not re.search(r'class="(plate|badge)[^"]*" style="background', raw)
