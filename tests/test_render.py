@@ -151,3 +151,11 @@ def test_teams_are_alphabetical_with_solo_drivers_last(monkeypatch, tmp_path):
 def test_all_time_wins_say_they_include_this_season(site):
     for page in ("history/index.html", "teams/ilm/index.html", "drivers/ace/index.html"):
         assert "including Season 14 so far" in text(site, page), page
+
+
+def test_champion_without_an_owner_shows_a_dash(tmp_path):
+    wb = mw.history()
+    wb["Champions Hall"]["F3"] = None
+    render.site(lg.build(mw.season(), wb, {}), tmp_path, "/", NOW)
+    champs = (tmp_path / "history/index.html").read_text().split("Champions</h2>")[1]
+    assert "<td>\N{EN DASH}</td>" in champs
