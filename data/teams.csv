@@ -1,9 +1,9 @@
 code,plate,also,name,color,logo,parent,past,numbers
-GRM,GRM,,Grim Reaper Motorsports,#bbdefb,grm.webp,,,brush
+GRM,GRM,,Grim Reaper Motorsports,#bbdefb,grm.webp,,,brush reaper
 RMS,RMS,,Redline Motorsports,#fff9c4,rms.webp,,,
 TBR,TBR,,Thunderbolt Racing Team,#cfd8dc,tbr.webp,,Thunderbolt Racing,
 Seven One Five,715,715,Seven One Five Motorsports,#ffe0b2,715.webp,,Dirty South Racing|Dawg House Racing,seven
-HVM,HVM,,High Voltage Motorsports,#e1bee7,hvm.webp,,,brush
+HVM,HVM,,High Voltage Motorsports,#e1bee7,hvm.webp,,,brush volt
 MMM,MMM,,Midnight Mission Motorsports,#b2dfdb,mmm.webp,,,
 ILM,ILM,,Iron Legion Motorsports,#ffcdd2,ilm.webp,,,legion
 HLM,HLM,HLM/ILM,High Line Motorsports,#ff8a80,hlm.webp,ILM,,legion

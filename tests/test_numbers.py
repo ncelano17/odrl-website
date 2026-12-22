@@ -49,4 +49,6 @@ def test_every_style_in_the_team_list_has_a_look_and_a_font():
     css = (static / "site.css").read_text()
     for row in config._csv("teams.csv"):
         if row["numbers"]:
-            assert f".{row['numbers']}{{--face:" in css and (static / f"{row['numbers']}.woff2").is_file(), row["code"]
+            font, *colours = row["numbers"].split()
+            assert f".{font}{{--face:" in css and (static / f"{font}.woff2").is_file(), row["code"]
+            assert f".{colours[0]}{{--fill:" in css if colours else "--fill:" in css.split(f".{font}{{")[1].split("}")[0], row["code"]

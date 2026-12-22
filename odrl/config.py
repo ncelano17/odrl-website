@@ -55,7 +55,7 @@ class TeamInfo:
     logo: str
     parent: str = ""  # the code of the team that runs this one
     past: tuple = ()  # other names the Champions Hall uses for this team
-    numbers: str = ""  # the class in site.css that draws this team's car numbers, if it has its own style
+    numbers: str = ""  # the classes in site.css that draw this team's car numbers, if it has its own style
 
 
 def _csv(name):
