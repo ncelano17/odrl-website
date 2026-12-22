@@ -206,7 +206,7 @@ main details{margin-top:20px}main summary{cursor:pointer;font-weight:600;padding
 @font-face{font-family:Seven;src:url(seven.woff2?v=3) format('woff2');font-display:swap}
 @font-face{font-family:Brush;src:url(brush.woff2?v=3) format('woff2');font-display:swap}
 @font-face{font-family:Volt;src:url(volt.woff2?v=3) format('woff2');font-display:swap}
-@font-face{font-family:Mission;src:url(mission.woff2?v=3) format('woff2');font-display:swap}
+@font-face{font-family:Mission;src:url(mission.woff2?v=4) format('woff2');font-display:swap}
 @font-face{font-family:Redline;src:url(redline.woff2?v=3) format('woff2');font-display:swap}
 @font-face{font-family:Bolt;src:url(bolt.woff2?v=3) format('woff2');font-display:swap}
 .legion{--face:Legion;--fill:#ed1f26;--line:#ed1f26;--edge:#5a0a0c}
@@ -226,3 +226,6 @@ table .tag .no{min-width:40px}
 /* Iron Legion: all red, no outline, digits overlap. The font holds each pair as one shape, which letter-spacing would switch off */
 .num.legion{letter-spacing:0;margin-right:0;-webkit-text-stroke-width:0}
 .carno .num.legion{font-feature-settings:"ss01";filter:none}
+/* Midnight Mission's digits are narrow, so they can be a little taller in tables */
+.sortable .mission,td.car .mission{font-size:1.02em}
+@media (max-width:700px){.sortable .mission{font-size:.9em}}
