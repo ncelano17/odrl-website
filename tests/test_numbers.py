@@ -1,5 +1,6 @@
 """A team can have its own car number style."""
 from dataclasses import replace
+from pathlib import Path
 import pytest
 from odrl import config
 from test_countdown import browser  # noqa: F401
@@ -41,3 +42,11 @@ def test_the_partner_truck_team_matches(pages):  # noqa: F811
 def test_numbers_fit_a_phone(pages):  # noqa: F811
     for path in ("premier/", "power/", "teams/ilm/", "drivers/cat/"):
         assert pages(path, width=390).evaluate("document.documentElement.scrollWidth - innerWidth") <= 0
+
+
+def test_every_style_in_the_team_list_has_a_look_and_a_font():
+    static = Path(config.__file__).parent / "static"
+    css = (static / "site.css").read_text()
+    for row in config._csv("teams.csv"):
+        if row["numbers"]:
+            assert f".{row['numbers']}{{--face:" in css and (static / f"{row['numbers']}.woff2").is_file(), row["code"]

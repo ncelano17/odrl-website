@@ -1,6 +1,6 @@
 {% macro driver(tag) %}{% if known(tag) %}<a href="{{ driver_url(tag) }}">{{ tag }}</a>{% else %}{{ tag }}{% endif %}{% endmacro %}
 {% macro badge(code) %}{% set t = team_by.get(code) %}{% if t and t.logo %}<span class="badge"><img src="{{ base }}static/logos/{{ t.logo }}" alt="" loading="lazy"></span>{% elif t %}<span class="badge" style="color: {{ t.color }}" aria-hidden="true">{{ t.plate }}</span>{% endif %}{% endmacro %}
-{% macro no(code, car) %}{% set t = team_by.get(code) %}{% if car and t and t.numbers %}<i class="{{ t.numbers }}">{{ car }}</i>{% else %}{{ car|dash }}{% endif %}{% endmacro %}
+{% macro no(code, car) %}{% set t = team_by.get(code) %}{% if car and t and t.numbers %}<i class="num {{ t.numbers }}">{{ car }}</i>{% else %}{{ car|dash }}{% endif %}{% endmacro %}
 {% macro tag(name, code, car, note='') %}<span class="tag">{{ badge(code) }}{% if car %}<b class="no">{{ no(code, car) }}</b>{% endif %}{{ driver(name) }}{% if note %}<small>{{ note }}</small>{% endif %}</span>{% endmacro %}
 {% macro grade(g) %}{% if g %}<span class="grade {{ g|lower }}">{{ g }}</span>{% else %}{{ ''|dash }}{% endif %}{% endmacro %}
 {% macro move(v) %}{% if v == 'new' %}<span class="new">New</span>{% elif v %}<span class="{{ 'up' if v > 0 else 'down' }}"><span class="vh">{{ 'Up' if v > 0 else 'Down' }} </span><span aria-hidden="true">{{ '\u25b2' if v > 0 else '\u25bc' }} </span>{{ v|abs }}</span>{% elif v == 0 %}<span class="vh">No change</span><span aria-hidden="true">{{ ''|dash }}</span>{% endif %}{% endmacro %}
