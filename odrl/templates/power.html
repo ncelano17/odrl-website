@@ -12,12 +12,12 @@
 <section id="{{ s.key }}">
 <h2>{{ s.name }}</h2>
 <p class="note hint" hidden>Tap the arrow beside a rank to see why a driver is there.</p>
-<div class="scroll"><table class="power" style="min-width: 680px">
-<thead><tr><th scope="col">Rank</th><th scope="col">Move</th><th scope="col">Driver</th><th scope="col" class="n">Score</th><th scope="col" class="gap">Finishes, newest first</th><th scope="col" class="n">In points</th></tr></thead>
+<div class="scroll"><table class="power" style="min-width: {{ 790 if s.has_stages else 680 }}px">
+<thead><tr><th scope="col">Rank</th><th scope="col">Move</th><th scope="col">Driver</th><th scope="col" class="n">Score</th>{% if s.has_stages %}<th scope="col" class="n">Avg stage pts</th>{% endif %}<th scope="col" class="gap">Finishes, newest first</th><th scope="col" class="n">In points</th></tr></thead>
 <tbody>
 {% for p in rows %}
-<tr><td class="car">{{ p.rank }}<button type="button" class="whybtn" aria-expanded="true" aria-controls="why-{{ s.key }}-{{ p.rank }}" aria-label="Why {{ p.tag }} is {{ p.rank|nth }}" hidden></button></td><td>{{ m.move(p.move) }}</td><th scope="row">{{ m.tag(p.tag, p.team, p.car) }}</th><td class="n strong">{{ '%.1f'|format(p.score) }}</td><td class="gap"><span class="fins">{% for f in p.finishes %}<span{% if f == 1 %} class="won"{% endif %}>{% if f == 'parked' %}<abbr title="Start and park">S&amp;P</abbr>{% elif f %}{{ f|nth }}{% else %}<span class="vh">missed</span><span aria-hidden="true">{{ ''|dash }}</span>{% endif %}</span>{% endfor %}</span></td><td class="n">{{ p.points_rank|nth }}</td></tr>
-<tr class="why" id="why-{{ s.key }}-{{ p.rank }}"{% if p.rank <= open %} data-open{% endif %}><td colspan="6"><p>{{ said[p.tag] }}</p></td></tr>
+<tr><td class="car">{{ p.rank }}<button type="button" class="whybtn" aria-expanded="true" aria-controls="why-{{ s.key }}-{{ p.rank }}" aria-label="Why {{ p.tag }} is {{ p.rank|nth }}" hidden></button></td><td>{{ m.move(p.move) }}</td><th scope="row">{{ m.tag(p.tag, p.team, p.car) }}</th><td class="n strong">{{ '%.1f'|format(p.score) }}</td>{% if s.has_stages %}<td class="n">{{ '%.1f'|format(p.stage) }}</td>{% endif %}<td class="gap"><span class="fins">{% for f in p.finishes %}<span{% if f == 1 %} class="won"{% endif %}>{% if f == 'parked' %}<abbr title="Start and park">S&amp;P</abbr>{% elif f %}{{ f|nth }}{% else %}<span class="vh">missed</span><span aria-hidden="true">{{ ''|dash }}</span>{% endif %}</span>{% endfor %}</span></td><td class="n">{{ p.points_rank|nth }}</td></tr>
+<tr class="why" id="why-{{ s.key }}-{{ p.rank }}"{% if p.rank <= open %} data-open{% endif %}><td colspan="{{ 7 if s.has_stages else 6 }}"><p>{{ said[p.tag] }}</p></td></tr>
 {% endfor %}
 </tbody></table></div>
 <p class="note"><a href="{{ base }}{{ s.key }}/">See {{ s.name }} standings</a></p>
@@ -32,7 +32,7 @@
 <li><b>{{ shares[1] }}%</b><span><strong>Recent pace.</strong> Average points over the last {{ weights|length }} races, with the newest race counting most.</span></li>
 <li><b>{{ shares[2] }}%</b><span><strong>Results.</strong> A win earns {{ results['win'] }}, a top 5 earns {{ results['top 5'] }}, and a top 10, stage win or pole earns {{ results['top 10'] }}, averaged per race. A win is also a top 5 and a top 10.</span></li>
 </ul>
-<p>Each part is compared with the best driver in that series. Stage points count 20% extra. Ties go to the driver higher in points.</p>
+<p>Each part is compared with the best driver in that series. Stage points count 20% extra. The average stage points shown are per race driven, without start and parks. Ties go to the driver higher in points.</p>
 <p class="note">Races driven as a substitute and points penalties are left out. Grand National has no stages or poles to count. Move shows places gained or lost since the race before.</p>
 </section>{% endif %}
 </main>

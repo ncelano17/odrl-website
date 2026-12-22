@@ -24,6 +24,7 @@ class Power:
     season: float  # average points a race, stage bonus included
     recent: float  # the same over the last few races, newest counting most
     results: float  # average RESULTS a race
+    stage: float = 0  # average stage points per race driven, not part of the score
 
 
 def points_races(s):
@@ -33,6 +34,18 @@ def points_races(s):
 def _scored(race):
     """Substitutes score for the owner only, so they are left out, as in the sheet."""
     return [x for x in race.results if x.total is not None and not x.is_sub]
+
+
+def _stages(x):
+    return (x.stage1 or 0) + (x.stage2 or 0)
+
+
+def stage_points(s):
+    """person: stage points this season."""
+    t = {}
+    for x in (x for r in points_races(s) for x in _scored(r)):
+        t[person(x.tag)] = t.get(person(x.tag), 0) + _stages(x)
+    return t
 
 
 def _table(races, penalties):
@@ -96,7 +109,7 @@ def _mean(pairs):
 
 
 def _pace(x):
-    return x.total + STAGE_BONUS * ((x.stage1 or 0) + (x.stage2 or 0))
+    return x.total + STAGE_BONUS * _stages(x)
 
 
 def _results(race, x):
@@ -134,5 +147,8 @@ def power(s):
     if not races:
         return []
     before = {person(d.tag): n for n, (_, d, _, _) in enumerate(_power_order(s, races[:-1]), 1)} if len(races) > 1 else None
+    earned = {}
+    for x in (x for r in races for x in _scored(r) if not x.parked):
+        earned.setdefault(person(x.tag), []).append((1, _stages(x)))
     return [Power(n, d.tag, d.team, d.car, score, None if before is None else before[person(d.tag)] - n if person(d.tag) in before else "new",
-                  finishes, d.rank, *parts) for n, (score, d, parts, finishes) in enumerate(_power_order(s, races), 1)]
+                  finishes, d.rank, *parts, _mean(earned[person(d.tag)])) for n, (score, d, parts, finishes) in enumerate(_power_order(s, races), 1)]

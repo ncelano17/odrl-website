@@ -1,5 +1,6 @@
 """Places gained since the last race, and power rankings."""
 import datetime as dt
+import re
 import pytest
 from odrl import rank, render
 from odrl.league import Driver, Penalty, Race, Result, SeriesData, person
@@ -121,6 +122,43 @@ def test_stage_points_get_a_fifth_more():
     x = s.races[0].results[1]
     x.stage1, x.stage2, x.total = 10, 5, 45
     assert {p.tag: p.season for p in rank.power(s)} == {"a": 45, "b": 48}
+
+
+def staged():
+    """a: 10+5, 4, then parks; b: 0, 9, misses; c: a substitute's 8, then 2."""
+    s = series([[("a", 45), ("b", 36), ("c", 35, "sub")], [("b", 45), ("a", 36), ("c", 30)], [("c", 45), ("a", 1)]])
+    for n, tag, one, two in ((1, "a", 10, 5), (1, "c", 8, None), (2, "a", None, 4), (2, "b", 9, None), (2, "c", 2, None)):
+        x = next(x for x in s.races[n - 1].results if x.tag == tag)
+        x.stage1, x.stage2 = one, two
+    s.races[2].results[1].parked = True
+    return s
+
+
+def test_stage_points_add_up_over_the_season_without_substitute_races():
+    assert rank.stage_points(staged()) == {"a": 19, "b": 9, "c": 2}
+
+
+def test_average_stage_points_is_per_race_driven():
+    assert {p.tag: p.stage for p in rank.power(staged())} == {"a": 9.5, "b": 4.5, "c": 1}
+
+
+def test_stage_points_show_only_where_there_are_stages(league, tmp_path):
+    s = staged()
+    for key in ("nxt", "gn"):
+        league.series[key].drivers, league.series[key].races, league.series[key].penalties = s.drivers, s.races, []
+    render.site(league, tmp_path, "/", NOW)
+
+    def cells(html, head):
+        table = html.split("<table")[1].split("</table>")[0]
+        heads = [re.sub("<[^>]+>", "", h) for h in re.findall("<th scope=\"col\".*?</th>", table)]
+        rows = [re.findall("<t[dh].*?</t[dh]>", r) for r in table.split("<tbody>")[1].split("<tr>")[1:]]
+        return head in heads and {re.search(r">([abc])</a>", r[2])[1]: re.sub("<[^>]+>", "", r[heads.index(head)]) for r in rows if len(r) > 2}
+    power = (tmp_path / "power/index.html").read_text()
+    board = lambda key: power.split(f'id="{key}"')[1].split("</section>")[0]  # noqa: E731
+    assert cells((tmp_path / "nxt/index.html").read_text().split('data-view="drivers"')[1], "Stage pts") == {"a": "19", "b": "9", "c": "2"}
+    assert cells(board("nxt"), "Avg stage pts") == {"a": "9.5", "b": "4.5", "c": "1.0"}
+    assert "Stage pts" not in (tmp_path / "gn/index.html").read_text() and "Avg stage pts" not in board("gn")
+    assert 'colspan="7"' in board("nxt") and 'colspan="6"' in board("gn")
 
 
 def test_results_count_wins_top_fives_top_tens_stage_wins_and_poles():

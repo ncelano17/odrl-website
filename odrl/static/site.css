@@ -164,7 +164,7 @@ html:has(.panel[open]){overflow:hidden}
 .lic{text-align:center}.license{margin:14px 0 0;font-size:18px;line-height:1.9}
 .key{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}.key li{display:flex;gap:12px;align-items:center}.key .grade{flex:none}
 .plate.mid{width:220px;height:162px}
-.sortable td,.sortable th{padding-inline:6px}.sortable .gap{white-space:nowrap;padding-left:20px}
+.sortable td,.sortable th{padding-inline:6px}.sortable thead .n{white-space:normal;line-height:1.15}.sortable .n button{text-align:right}.sortable .gap{white-space:nowrap;padding-left:20px}
 @media (max-width:700px){
 .sortable tr>:nth-child(3){position:sticky;left:0;background:#121212;z-index:1}
 .sortable .tag{gap:7px}.sortable .badge{width:34px;height:26px;font-size:15px}

@@ -13,7 +13,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from . import config
 from .league import person
 from . import why
-from .rank import RESULTS, SHARES, WEIGHTS, bubble, moves, points_races, power
+from .rank import RESULTS, SHARES, WEIGHTS, bubble, moves, points_races, stage_points, power
 from .words import nth, short
 
 ET = ZoneInfo("America/New_York")
@@ -218,7 +218,7 @@ def site(league, out, base, now):
         lead = max((d.points for d in s.drivers), default=0)
         best = max((o.points for o in s.owners), default=0)
         page(k, "series.html", nav=k, info=info, s=s, headline=headline(s), subline=subline(s), last=done[-1] if done else None,
-             next=next_races[k][0] if next_races[k] else None, lead=lead, best=best, moved=moves(s), bubble=bubble(s))
+             next=next_races[k][0] if next_races[k] else None, lead=lead, best=best, moved=moves(s), bubble=bubble(s), stage_points=stage_points(s))
         for r in s.races:
             if r.done:
                 page(f"{k}/r{r.round:02d}", "race.html", nav=k, info=info, r=r)
