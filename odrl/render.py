@@ -210,7 +210,7 @@ def site(league, out, base, now):
         wins = sum(p["rows"][info.key].wins for info, seats, _ in squads for _, p in seats if info.key in p["rows"])
         count = len({person(seat.tag) for x in [t, *runs] for seat in x.seats})
         line = f"{many(count, 'driver')}, {many(wins, 'win') if wins else 'no wins yet'} in Season {config.SEASON}"
-        also = [f"Runs {x.name} in {' and '.join(s.name for k, s in config.SERIES.items() if any(seat.series == k for seat in x.seats))}" for x in runs]
+        also = [f"Partnered with {x.name} in {' and '.join(s.name for k, s in config.SERIES.items() if any(seat.series == k for seat in x.seats))}" for x in runs]
         cards.append((t, line, also))
         page(f"teams/{team_slug[t.code]}", "team.html", nav="teams", t=t, line=line, also=also, squads=squads, places=places)
     cards.sort(key=lambda c: (c[0].code == "Solo", c[0].name.casefold()))  # solo drivers aren't a team, so they go last
