@@ -242,13 +242,6 @@ def site(league, out, base, now):
     page("teams", "teams.html", nav="teams", cards=cards)
 
     ranked = sorted(league.wins, key=lambda w: -w.wins)
-    if not ranked:
-        head = "League history"
-    elif len(ranked) > 1 and ranked[0].wins == ranked[1].wins:
-        head = f"{ranked[0].wins} wins is the record"
-    else:
-        ahead = ranked[0].wins - ranked[1].wins if len(ranked) > 1 else ranked[0].wins
-        head = f"{ranked[0].tag} has {many(ranked[0].wins, 'win')}, {ahead} more than anyone else"
-    page("history", "history.html", nav="history", head=head, wins=ranked)
+    page("history", "history.html", nav="history", wins=ranked, total=sum(w.wins for w in ranked))
     page("404.html", "404.html", nav="")
 

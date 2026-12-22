@@ -1,29 +1,40 @@
 {% extends "base.html" %}
 {% block title %}History{% endblock %}
 {% block body %}
-<section class="hero"><div class="wrap"><h1>{{ head }}</h1></div></section>
-<main class="wrap stack">
-<section>
+<section class="hero"><div class="wrap"><h1>Over 26 seasons of racing</h1>
+{% if wins %}<p class="intro">{{ many(wins|length, 'driver') }} {{ 'has' if wins|length == 1 else 'have' }} combined for {{ many(total, 'win') }} across every ODRL series.</p>{% endif %}
+
+<div class="pick" role="group" aria-label="Show" hidden>
+<button type="button" data-show="" aria-pressed="true">All-time wins</button>
+<button type="button" data-show="champions" aria-pressed="false">Champions Hall</button>
+</div>
+</div></section>
+<main class="wrap stack" id="history">
+<section data-view="wins">
 <h2>All-time wins</h2>
-<div class="scroll"><table style="min-width: 860px">
+<div class="scroll"><table class="wins">
 {% set cols = wins[0].by_series if wins else {} %}
-<thead><tr><th scope="col">Driver</th><th scope="col" class="n">Wins</th><th scope="col" class="gauge"><span class="vh">Share of the record</span></th>{% for c in cols %}<th scope="col" class="n">{{ c }}</th>{% endfor %}</tr></thead>
+<thead><tr><th scope="col">Rank</th><th scope="col">Driver</th><th scope="col" class="n">Wins</th><th scope="col" class="gauge"><span class="vh">Share of the record</span></th>{% for c in cols %}<th scope="col" class="n">{{ c }}</th>{% endfor %}</tr></thead>
 <tbody>
+{% set at = namespace(rank=0, wins=none) %}
 {% for w in wins %}
-<tr><th scope="row">{{ w.tag }}</th><td class="n strong">{{ w.wins }}</td><td class="gauge"><div class="tach"><i style="width: {{ '%.1f'|format(100 - 100 * w.wins / (wins[0].wins or 1)) }}%"></i></div></td>{% for v in w.by_series.values() %}<td class="n">{{ v or '' }}</td>{% endfor %}</tr>
+{% if w.wins != at.wins %}{% set at.rank = loop.index %}{% set at.wins = w.wins %}{% endif %}
+<tr><td>{{ at.rank }}</td><th scope="row">{{ w.tag }}</th><td class="n strong">{{ w.wins }}</td><td class="gauge"><div class="tach"><i style="width: {{ '%.1f'|format(100 - 100 * w.wins / (wins[0].wins or 1)) }}%"></i></div></td>{% for v in w.by_series.values() %}<td class="n">{{ v or '' }}</td>{% endfor %}</tr>
 {% endfor %}
 </tbody></table></div>
+<button type="button" class="more" aria-expanded="false" hidden></button>
 <p class="note">Wins from every season, including Season {{ config.SEASON }} so far.</p>
 </section>
-<section>
-<h2>Champions</h2>
-<div class="scroll"><table style="min-width: 560px">
-<thead><tr><th scope="col">Series</th><th scope="col">Season</th><th scope="col">Driver</th><th scope="col">Owners' champion</th></tr></thead>
+<section data-view="champions">
+<h2>Champions Hall</h2>
+<div class="scroll"><table class="champs">
+<thead><tr><th scope="col">Season</th><th scope="col">Drivers' champion</th><th scope="col">Owners' champion</th></tr></thead>
 <tbody>
 {% for c in league.champions|reverse %}
-<tr><td>{{ c.series }}</td><td>{{ c.season }}</td><th scope="row">{{ c.driver }}{% if c.team and c.team != 'N/A' %}<small class="under">{{ c.team }}</small>{% endif %}</th><td>{{ (c.owner if c.owner != 'N/A' else '')|dash }}</td></tr>
+<tr><td><b>{{ c.series }}</b><small class="under">Season {{ c.season }}</small></td><th scope="row">{{ c.driver }}{% if c.team and c.team != 'N/A' %}<small class="under">{{ c.team }}</small>{% endif %}</th><td>{{ (c.owner if c.owner != 'N/A' else '')|dash }}</td></tr>
 {% endfor %}
 </tbody></table></div>
 </section>
 </main>
+<script src="{{ base }}static/history.js?v={{ version }}" defer></script>
 {% endblock %}

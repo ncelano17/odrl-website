@@ -118,7 +118,8 @@ def test_footer_and_join(site):
 
 def test_history(site):
     t = text(site, "history/index.html")
-    assert "xAcex has 12 wins, 9 more than anyone else" in t and "Catty1" in t
+    assert "Over 26 seasons of racing" in t and "2 drivers have combined for 15 wins" in t and "Catty1" in t
+    assert "more than anyone else" not in t  # the headline is about the league, not one driver
 
 
 def test_subline(league):
@@ -157,7 +158,7 @@ def test_champion_without_an_owner_shows_a_dash(tmp_path):
     wb = mw.history()
     wb["Champions Hall"]["F3"] = None
     render.site(lg.build(mw.season(), wb, {}), tmp_path, "/", NOW)
-    champs = (tmp_path / "history/index.html").read_text().split("Champions</h2>")[1]
+    champs = (tmp_path / "history/index.html").read_text().split("Champions Hall</h2>")[1]
     assert "<td>\N{EN DASH}</td>" in champs
 
 
@@ -176,7 +177,7 @@ def test_champions_show_the_drivers_team_in_small_print_under_the_name(tmp_path)
         ch.cell(5, 2 + i, v)
     render.site(lg.build(season, history, {}), tmp_path, "/", NOW)
     raw = (tmp_path / "history/index.html").read_text()
-    table = raw[raw.index("Champions</h2>"):]
+    table = raw[raw.index("Champions Hall</h2>"):]
     assert '<th scope="row">xAcex<small class="under">Some Team</small></th>' in table
     assert '<th scope="row">Solo Ace</th>' in table and '<th scope="row">Blank Ace</th>' in table
-    assert table.count('scope="col"') == 4  # no column of its own
+    assert table.count('scope="col"') == 3  # no column of its own
