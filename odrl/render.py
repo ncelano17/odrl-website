@@ -46,6 +46,20 @@ def nth(n):
     return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
+def titles(league, name, past=()):
+    """Championships won under any of these team names, newest first: the drivers' one by one, the owners' as {series: seasons}, and older names that won any."""
+    names = {person(n) for n in (name, *past)}
+    owned = {}
+    for c in league.champions:
+        if person(c.owner) in names:
+            owned.setdefault(c.series, []).append(c.season)
+    drove = [c for c in reversed(league.champions) if person(c.team) in names]
+    # an older name is worth a mention, a shorter spelling of today's name is not
+    used = {person(n) for c in league.champions for n in (c.team, c.owner)}
+    older = [n for n in past if person(n) in used and person(n) not in person(name)]
+    return drove, owned, older
+
+
 def many(n, word):
     return f"{n} {word}{'' if n == 1 else 's'}"
 
@@ -219,6 +233,7 @@ def site(league, out, base, now):
     page("power", "power.html", nav="power", weights=WEIGHTS, shares=SHARES, results=RESULTS,
          boards=[(config.SERIES[k], rows) for k, s in league.series.items() if (rows := power(s))])
 
+    past = {t.code: t.past for t in config.teams()}
     cards = []
     for t in mains:
         runs = [x for x in league.teams if x.parent == t.code]
@@ -237,7 +252,8 @@ def site(league, out, base, now):
         line = f"{many(count, 'driver')}, {many(wins, 'win') if wins else 'no wins yet'} in Season {config.SEASON}"
         also = [f"Partnered with {x.name} in {' and '.join(s.name for k, s in config.SERIES.items() if any(seat.series == k for seat in x.seats))}" for x in runs]
         cards.append((t, line, also))
-        page(f"teams/{team_slug[t.code]}", "team.html", nav="teams", t=t, line=line, also=also, squads=squads, places=places)
+        page(f"teams/{team_slug[t.code]}", "team.html", nav="teams", t=t, line=line, also=also, squads=squads, places=places,
+             titles=None if t.code == "Solo" else titles(league, t.name, [n for x in [t, *runs] for n in ([] if x is t else [x.name]) + list(past.get(x.code, ()))]))
     cards.sort(key=lambda c: (c[0].code == "Solo", c[0].name.casefold()))  # solo drivers aren't a team, so they go last
     page("teams", "teams.html", nav="teams", cards=cards)
 

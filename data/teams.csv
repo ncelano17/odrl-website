@@ -1,10 +1,10 @@
-code,plate,also,name,color,logo,parent
-GRM,GRM,,Grim Reaper Motorsports,#bbdefb,grm.webp,
-RMS,RMS,,Redline Motorsports,#fff9c4,rms.webp,
-TBR,TBR,,Thunderbolt Racing Team,#cfd8dc,tbr.webp,
-Seven One Five,715,715,Seven One Five Motorsports,#ffe0b2,715.webp,
-HVM,HVM,,High Voltage Motorsports,#e1bee7,hvm.webp,
-MMM,MMM,,Midnight Mission Motorsports,#b2dfdb,mmm.webp,
-ILM,ILM,,Iron Legion Motorsports,#ffcdd2,ilm.webp,
-HLM,HLM,HLM/ILM,High Line Motorsports,#ff8a80,hlm.webp,ILM
-Solo,SOLO,,Solo drivers,#82bb42,,
+code,plate,also,name,color,logo,parent,past
+GRM,GRM,,Grim Reaper Motorsports,#bbdefb,grm.webp,,
+RMS,RMS,,Redline Motorsports,#fff9c4,rms.webp,,
+TBR,TBR,,Thunderbolt Racing Team,#cfd8dc,tbr.webp,,Thunderbolt Racing
+Seven One Five,715,715,Seven One Five Motorsports,#ffe0b2,715.webp,,Dirty South Racing|Dawg House Racing
+HVM,HVM,,High Voltage Motorsports,#e1bee7,hvm.webp,,
+MMM,MMM,,Midnight Mission Motorsports,#b2dfdb,mmm.webp,,
+ILM,ILM,,Iron Legion Motorsports,#ffcdd2,ilm.webp,,
+HLM,HLM,HLM/ILM,High Line Motorsports,#ff8a80,hlm.webp,ILM,
+Solo,SOLO,,Solo drivers,#82bb42,,,

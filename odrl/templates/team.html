@@ -15,6 +15,16 @@
 </div>
 </div></section>
 <main class="wrap stack">
+{% if titles %}{% set drove, owned, older = titles %}{% set own = owned.values()|sum(start=[])|length %}
+<section class="titles"><h2>Championships</h2>
+<div class="two">
+<div><p><b>{{ drove|length }}</b> drivers' championship{{ '' if drove|length == 1 else 's' }}</p>
+{% if drove %}<ul>{% for c in drove %}<li><strong>{{ c.driver }}</strong> <span>{{ c.series }} Season {{ c.season }}</span></li>{% endfor %}</ul>{% endif %}</div>
+<div><p><b>{{ own }}</b> owners' championship{{ '' if own == 1 else 's' }}</p>
+{% if owned %}<ul>{% for s, n in owned.items() %}<li><strong>{{ s }}</strong> <span>Season{{ '' if n|length == 1 else 's' }} {{ n|join(', ') }}</span></li>{% endfor %}</ul>{% endif %}</div>
+</div>{% if older %}
+<p class="note">Includes championships won as {{ older|join(' and ') }}.</p>{% endif %}</section>
+{% endif %}
 {% for s, seats, x in squads %}
 <section>
 <div class="beside"><h2>{{ s.name }} drivers</h2>{% if x.code != t.code %}{{ banner(x) }}{% endif %}</div>
