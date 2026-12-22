@@ -9,7 +9,7 @@
     copy.setAttribute('aria-hidden', 'true');
     tape.appendChild(copy);
   }
-  box.style.setProperty('--time', list.offsetWidth / 55 + 's');
+  box.style.setProperty('--time', list.offsetWidth / 25 + 's');
   box.classList.add('runs');
   button.hidden = false;
   function hold(on) {
