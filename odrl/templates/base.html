@@ -51,5 +51,6 @@
 {% endif %}
 <div id="main">{% block body %}{% endblock %}</div>
 <footer><div class="wrap"><span>OverDrive Racing League, Season {{ config.SEASON }}</span><span>Updated {{ updated }}</span></div></footer>
+<script src="{{ base }}static/driver.js?v={{ version }}" defer></script>
 </body>
 </html>

@@ -132,6 +132,20 @@ footer .wrap{padding-top:28px;padding-bottom:28px;display:flex;flex-wrap:wrap;ju
 .sortable th[aria-sort] button::after{content:' \25B2' / '';font-size:10px}.sortable th[aria-sort=descending] button::after{content:' \25BC' / ''}
 .how-link{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 .how{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:14px;max-width:75ch}.how li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:baseline}.how b{font:800 34px/1 'Saira Extra Condensed',sans-serif;color:var(--yellow)}
+/* driver panel, slides in over the page */
+html:has(.panel[open]){overflow:hidden}
+.panel{position:fixed;inset:0 0 0 auto;width:min(760px,100vw);max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;border-left:4px solid var(--yellow);background:#121212;color:#fff;overflow-y:auto;overscroll-behavior:contain;animation:slide .28s ease-out}
+.panel::backdrop{background:rgb(0 0 0/.65);animation:dim .28s}
+.panel.leaving{animation:slideout .2s ease-in forwards}.panel.leaving::backdrop{animation:dimout .2s forwards}
+@keyframes slide{from{transform:translateX(100%)}}@keyframes dim{from{opacity:0}}@keyframes slideout{to{transform:translateX(100%)}}@keyframes dimout{to{opacity:0}}
+.panelbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:8px 20px;background:#000;border-bottom:1px solid #333}
+.panelbar a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.panelbar button{font:600 16px Saira,Arial,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:4px;background:var(--yellow);color:#000;cursor:pointer}
+.panel .hero .wrap{padding-top:24px;padding-bottom:28px}.panel main.wrap{padding-top:32px;padding-bottom:40px;gap:40px}.panel h1{font-size:52px}
+.panel .carno{font-size:84px;padding:4px 20px}.panel .plate.mid{width:150px;height:104px}.panel .who{gap:16px 20px}.panel .stats div{justify-content:flex-end}.panel .stats dd{font-size:42px}.panel .stats{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:16px}
+.loading{padding-top:32px}
+@media (max-width:760px){.panel{border-left:0}}
+@media (prefers-reduced-motion:reduce){.panel,.panel::backdrop,.panel.leaving,.panel.leaving::backdrop{animation:none}}
 /* schedule */
 .pick{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
 .pick button{font:600 16px Saira,Arial,sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:1px solid #777;background:none;color:#fff;cursor:pointer}.pick button:hover{border-color:var(--yellow);color:var(--yellow)}
