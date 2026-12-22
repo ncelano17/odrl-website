@@ -57,7 +57,12 @@ def teams():
 
 
 def name_matches():
-    return {r["season_gamertag"]: r["all_time_gamertag"] for r in _csv("names.csv")}
+    return {r["season_gamertag"]: r["all_time_gamertag"] for r in _csv("names.csv") if r["all_time_gamertag"]}
+
+
+def shown_names():
+    """Gamertags the site should spell differently from the sheet."""
+    return {r["season_gamertag"]: r["show_as"] for r in _csv("names.csv") if r.get("show_as")}
 
 
 def sheet_id(env):

@@ -208,7 +208,7 @@ class _Names:
     def check(self, tag, where):
         if self.norm(tag) in self.banned:
             raise CheckError(f"{where} has a driver's real name where a gamertag belongs.")
-        return str(tag)
+        return self.shown.get(person(str(tag)), str(tag))
 
     def sweep(self, value, where):
         """A last look at everything about to be shown."""
@@ -387,8 +387,9 @@ def _history(wb, names):
     return wins, champs
 
 
-def build(season, history, matches):
+def build(season, history, matches, shown=None):
     names = _Names(season, history)
+    names.shown = {person(a): b for a, b in (shown or {}).items()}
     infos, codes = _teams()
     seats = _rosters(season, names, codes)
     warnings = []
@@ -406,6 +407,6 @@ def build(season, history, matches):
             t = order.get(code)
             teams.append(Team(code, t.plate if t else code, t.name if t else code, t.color if t else "#c4c4c4", t.logo if t else "", grouped[code]))
     wins, champions = _history(history, names)
-    league = League(series, teams, wins, champions, {person(a): person(b) for a, b in matches.items()}, warnings)
+    league = League(series, teams, wins, champions, {person(names.shown.get(person(a), a)): person(b) for a, b in matches.items()}, warnings)
     names.sweep(league, "checking")
     return league

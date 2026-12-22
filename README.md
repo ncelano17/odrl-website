@@ -20,6 +20,7 @@ Shows standings, races, drivers, teams and history straight from the league's Go
 | Add a team logo | Put the picture in `odrl/static/logos/`, then type its file name in the `logo` column of `data/teams.csv` |
 | Change a team's name or color | Edit `data/teams.csv` |
 | Link a driver to their all-time wins | Add a line to `data/names.csv`: this season's gamertag, then the one in the all-time list |
+| Show a gamertag differently from the sheet | In `data/names.csv`, type the new spelling in the `show_as` column of that driver's line |
 | Change a qualifying time, the season number or the Discord link | Edit `odrl/config.py` |
 | Remove the yellow "Preview" bar | In `odrl/config.py`, change `PREVIEW = True` to `PREVIEW = False` |
 

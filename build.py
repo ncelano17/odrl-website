@@ -20,7 +20,7 @@ def main(argv=None):
     try:
         season = fetch.workbook(config.sheet_id(config.SEASON_SHEET_ENV))
         history = fetch.workbook(config.sheet_id(config.HISTORY_SHEET_ENV))
-        data = league.build(season, history, config.name_matches())
+        data = league.build(season, history, config.name_matches(), config.shown_names())
         with tempfile.TemporaryDirectory() as tmp:
             render.site(data, Path(tmp) / "site", a.base_url.rstrip("/") + "/", dt.datetime.now(dt.timezone.utc))
             shutil.copytree(Path(tmp) / "site", out)

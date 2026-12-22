@@ -131,3 +131,14 @@ def test_blank_points_on_a_scored_row_still_stop():
     import pytest
     with pytest.raises(lg.CheckError, match="Premier R03, row 10"):
         variant(change)
+
+
+def test_shown_name_replaces_the_sheet_name_everywhere(tmp_path):
+    import datetime as dt
+    from odrl import render
+    lgx = lg.build(mw.season(), mw.history(), {"[SMS]Bolt": "xAcex"}, {"[sms]bolt": "Bolt"})
+    assert lgx.series["premier"].races[2].stage_winners[1] == (2, "Bolt")
+    assert lgx.all_time("Bolt") is not None
+    render.site(lgx, tmp_path, "/", dt.datetime(2026, 12, 21, 20, tzinfo=dt.timezone.utc))
+    assert (tmp_path / "drivers/bolt/index.html").exists()
+    assert not any("[SMS]Bolt" in p.read_text() for p in tmp_path.rglob("*.html"))
