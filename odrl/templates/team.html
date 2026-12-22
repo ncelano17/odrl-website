@@ -17,8 +17,7 @@
 <main class="wrap stack">
 {% for s, seats, x in squads %}
 <section>
-{% if x.code != t.code %}{{ banner(x) }}{% endif %}
-<h2>{{ s.name }} drivers</h2>
+<div class="beside"><h2>{{ s.name }} drivers</h2>{% if x.code != t.code %}{{ banner(x) }}{% endif %}</div>
 <div class="scroll"><table class="fixed" style="min-width: 700px">
 <thead><tr><th scope="col" style="width: 8%">Car</th><th scope="col" style="width: 25%">Driver</th><th scope="col" class="n">Points</th><th scope="col" class="n">Wins</th><th scope="col" class="n" style="width: 16%">All-time wins</th><th scope="col" class="n">Starts</th><th scope="col" class="n">Top 5s</th><th scope="col" class="n">Top 10s</th></tr></thead>
 <tbody>

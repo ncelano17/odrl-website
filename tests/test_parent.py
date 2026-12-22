@@ -28,7 +28,7 @@ def test_the_truck_team_is_shown_on_its_parents_page(pages):
     ilm = page("teams/ilm")
     assert "Runs High Line in Trucks" in ilm and "Trucks drivers" in ilm and "NXT drivers" in ilm
     assert ilm.count('<strong class="banner">High Line</strong>') == 2  # over the owner points and over the drivers
-    assert ilm.index("NXT drivers") < ilm.rindex("High Line</strong>") < ilm.index("Trucks drivers")
+    assert 'Trucks drivers</h2><strong class="banner">High Line</strong>' in ilm  # beside the heading
     assert "3 drivers" in ilm
 
 
