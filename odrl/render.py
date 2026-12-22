@@ -1,5 +1,6 @@
 """Write the website's pages."""
 import datetime as dt
+import hashlib
 import json
 import re
 import shutil
@@ -138,6 +139,9 @@ def site(league, out, base, now):
     env.filters.update(num=num, nth=nth, short=short, day=day, dash=lambda v: DASH if v in (None, "") else v)
     now = now.astimezone(ET)
 
+    # browsers keep old styles for a while, so the address changes whenever a style or script does
+    version = hashlib.sha256(b"".join(f.read_bytes() for f in sorted((HERE / "static").glob("*.*")))).hexdigest()[:8]
+
     def driver_url(tag):
         return f"{base}drivers/{people[person(tag)]['slug']}/"
 
@@ -148,7 +152,7 @@ def site(league, out, base, now):
         return "" if res.is_sub or res.total is None else cars.get((key, person(res.tag)), "")
 
     env.globals.update(
-        base=base, config=config, league=league, MINUS="\N{MINUS SIGN}", car_of=car_of, parks=parks, person=person,
+        version=version, base=base, config=config, league=league, MINUS="\N{MINUS SIGN}", car_of=car_of, parks=parks, person=person,
         team_by={t.code: t for t in league.teams}, ticker=[(config.SERIES[k], rows) for k, rows in ranks.items() if rows], series=config.SERIES, team_slug=team_slug, many=many,
         updated=f"{day(now)}, {clock(now)} ET", known=lambda tag: person(tag) in people, driver_url=driver_url,
         series_nav=[(f"{base}{k}/", s.name, k) for k, s in config.SERIES.items()])

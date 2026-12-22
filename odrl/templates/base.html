@@ -16,7 +16,7 @@
 <link rel="icon" href="{{ base }}static/logos/league.webp">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:ital,wght@0,700;0,800;1,800&amp;family=Saira:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="{{ base }}static/site.css">
+<link rel="stylesheet" href="{{ base }}static/site.css?v={{ version }}">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -46,7 +46,7 @@
 </ul></div>
 <button type="button" hidden>Pause</button>
 </section>
-<script src="{{ base }}static/ticker.js" defer></script>
+<script src="{{ base }}static/ticker.js?v={{ version }}" defer></script>
 {% endif %}
 <div id="main">{% block body %}{% endblock %}</div>
 <footer><div class="wrap"><span>OverDrive Racing League, Season {{ config.SEASON }}</span><span>Updated {{ updated }}</span></div></footer>

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% import "base.html" as m with context %}
-{% macro banner(x) %}{% if x.logo %}<img class="banner" src="{{ base }}static/logos/{{ x.logo }}" alt="{{ x.name }}">{% else %}<strong class="banner">{{ x.name }}</strong>{% endif %}{% endmacro %}
+{% macro banner(x) %}{% if x.logo %}<img class="banner" width="200" src="{{ base }}static/logos/{{ x.logo }}" alt="{{ x.name }}">{% else %}<strong class="banner">{{ x.name }}</strong>{% endif %}{% endmacro %}
 {% block title %}{{ t.name }}{% endblock %}
 {% block body %}
 <section class="hero"><div class="wrap">

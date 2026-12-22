@@ -36,7 +36,7 @@ def test_every_link_resolves(site):
             if link.startswith(("https://", "#")):
                 continue
             assert link.startswith("/odrl/"), (p, link)
-            t = site / link.split("#")[0].removeprefix("/odrl/")
+            t = site / link.split("#")[0].split("?")[0].removeprefix("/odrl/")
             assert (t / "index.html").exists() if link.split("#")[0].endswith("/") else t.exists(), (p, link)
 
 

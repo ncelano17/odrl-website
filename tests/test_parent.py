@@ -50,3 +50,23 @@ def test_real_settings_link_high_line_to_iron_legion():
     t = {x.code: x for x in REAL["teams"]()}
     assert t["HLM"].parent == "ILM" and t["HLM"].name == "High Line Motorsports" and "HLM/ILM" in t["HLM"].also
     assert (config.ROOT / "odrl/static/logos" / t["HLM"].logo).exists()
+
+
+def test_new_styles_get_a_new_address(monkeypatch, tmp_path):
+    import re
+    import shutil
+    here = tmp_path / "code"
+    shutil.copytree(render.HERE, here)
+    monkeypatch.setattr(render, "HERE", here)
+    league = lg.build(mw.season(), mw.history(), {})
+
+    def links(out):
+        render.site(league, tmp_path / out, "/", NOW)
+        pages = [f.read_text() for f in (tmp_path / out).rglob("*.html")]
+        found = {x for p in pages for x in re.findall(r'"/static/[a-z]+\.(?:css|js)[^"]*"', p)}
+        assert all("?v=" in x for x in found)
+        return {x for x in found if "site.css" in x}
+
+    first, same = links("a"), links("b")
+    (here / "static/site.css").write_text("body{}")
+    assert len(first) == 1 and first == same and links("c") != first

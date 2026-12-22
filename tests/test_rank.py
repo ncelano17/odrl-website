@@ -109,7 +109,7 @@ def test_pages(league, tmp_path, browser):  # noqa: F811
     c.route("https://**", lambda r: r.abort())
 
     def serve(route):
-        f = tmp_path / route.request.url.removeprefix("http://localhost:4173/").split("#")[0]
+        f = tmp_path / route.request.url.removeprefix("http://localhost:4173/").split("#")[0].split("?")[0]
         f = f / "index.html" if f.is_dir() else f
         route.fulfill(path=f) if f.is_file() else route.abort()
     c.route("http://localhost:4173/**", serve)
