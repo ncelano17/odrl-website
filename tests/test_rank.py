@@ -127,3 +127,11 @@ def test_pages(league, tmp_path, browser):  # noqa: F811
     assert p.locator("#trucks").count() == 0
     assert p.evaluate("document.documentElement.scrollWidth") <= 390
     c.close()
+
+
+def test_the_whole_series_is_ranked(league, tmp_path):
+    s = series([[(f"driver{n:02d}", 60 - n) for n in range(1, 34)]])
+    league.series["nxt"].drivers, league.series["nxt"].races, league.series["nxt"].penalties = s.drivers, s.races, []
+    render.site(league, tmp_path, "/", NOW)
+    board = (tmp_path / "power/index.html").read_text().split('id="nxt"')[1].split("</section>")[0]
+    assert all(f">driver{n:02d}</a>" in board for n in range(1, 34))

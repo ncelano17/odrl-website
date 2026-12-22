@@ -14,7 +14,7 @@
 <div class="scroll"><table class="power" style="min-width: 680px">
 <thead><tr><th scope="col">Rank</th><th scope="col">Move</th><th scope="col">Driver</th><th scope="col" class="n">Score</th><th scope="col" class="gap">Finishes, newest first</th><th scope="col" class="n">In points</th></tr></thead>
 <tbody>
-{% for p in rows[:10] %}
+{% for p in rows %}
 <tr><td class="car">{{ p.rank }}</td><td>{{ m.move(p.move) }}</td><th scope="row">{{ m.tag(p.tag, p.team, p.car) }}</th><td class="n strong">{{ '%.1f'|format(p.score) }}</td><td class="gap"><span class="fins">{% for f in p.finishes %}<span{% if f == 1 %} class="won"{% endif %}>{% if f %}{{ f|nth }}{% else %}<span class="vh">missed</span><span aria-hidden="true">{{ ''|dash }}</span>{% endif %}</span>{% endfor %}</span></td><td class="n">{{ p.points_rank|nth }}</td></tr>
 {% endfor %}
 </tbody></table></div>
