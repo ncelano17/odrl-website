@@ -61,16 +61,18 @@ def moves(s):
 
 
 def _power_order(s, races):
-    recent = races[::-1][:len(WEIGHTS)]
-    total = sum(WEIGHTS[:len(recent)])
-    got = [{person(x.tag): x for x in _scored(r)} for r in recent]
+    got = [{person(x.tag): x for x in _scored(r)} for r in races[::-1]]
     rows = []
     started = {k for r in races for k in (person(x.tag) for x in _scored(r))}
     for d in s.drivers:
         k = person(d.tag)
         if d.rank is not None and k in started:
-            score = sum(w * g[k].total for w, g in zip(WEIGHTS, got) if k in g) / total
-            rows.append((score, d, [g[k].pos if k in g else None for g in got]))
+            there = [k in g for g in got]
+            # one missed race is skipped, two or more in a row count as zero
+            counts = [here or not all(there[max(i - 1, 0):i] + there[i + 1:i + 2]) for i, here in enumerate(there)]
+            used = [(w, g[k].total if k in g else 0) for w, g, c in zip(WEIGHTS, got, counts) if c]
+            rows.append((sum(w * v for w, v in used) / sum(w for w, _ in used), d,
+                         [g[k].pos if k in g else None for g in got[:len(WEIGHTS)]]))
     rows.sort(key=lambda r: (-r[0], r[1].rank))
     return rows
 

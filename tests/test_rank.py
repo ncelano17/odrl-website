@@ -60,7 +60,7 @@ def test_no_arrows_when_results_do_not_add_up_to_the_standings():
     assert rank.moves(s) == {} and not rank.adds_up(s)
 
 
-def test_power_counts_the_newest_race_most_and_a_missed_race_as_zero():
+def test_power_counts_the_newest_race_most_and_skips_a_single_missed_race():
     s = series([[("a", 45), ("b", 36), ("c", 35)], [("c", 45), ("b", 36), ("a", 10)]])
     got = {p.tag: p for p in rank.power(s)}
     assert [p.tag for p in rank.power(s)] == ["c", "b", "a"]
@@ -68,7 +68,20 @@ def test_power_counts_the_newest_race_most_and_a_missed_race_as_zero():
     assert got["c"].move == 2 and got["a"].move == -2 and got["c"].finishes == [1, 3]
     s = series([[("a", 45), ("b", 36)], [("b", 45)]])
     a = next(p for p in rank.power(s) if p.tag == "a")
-    assert a.score == pytest.approx(4 * 45 / 9) and a.finishes == [None, 1]
+    assert a.score == 45 and a.finishes == [None, 1]
+
+
+def score(attended, tag="a"):
+    """The score of a driver who gets 40 points in each race marked 1 (oldest first) and misses the others."""
+    s = series([[("b", 20)] + ([(tag, 40)] if x == "1" else []) for x in attended])
+    return next(p for p in rank.power(s) if p.tag == tag).score
+
+
+def test_missing_races_in_a_row_drops_a_driver():
+    assert score("11111") == score("11110") == score("10101") == 40
+    assert score("11100") == pytest.approx(40 * (3 + 2 + 1) / 15)
+    assert score("11000") < score("11100") < score("10011") < 40
+    assert score("1001111") == pytest.approx(40 * 14 / 15)  # the older of the two missed races is outside the last five
 
 
 def test_power_uses_only_the_last_five_races_and_real_races():
