@@ -14,9 +14,8 @@
 <li>Drives as a substitute or guest</li>
 {% endfor %}
 </ul>
-{% set grades = league.grades(p.tag) %}
-{% if grades.values()|unique(case_sensitive=true)|list|length == 1 %}<p class="license">{{ m.grade(grades.values()|first) }} license</p>
-{% elif grades %}<p class="license">License: {% for k, g in grades.items() %}{{ m.grade(g) }} in {{ series[k].name }}{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+{% set g = league.grade(p.tag) %}
+{% if g %}<p class="license">{{ m.grade(g) }} license</p>{% endif %}
 {% if p.all_time is not none %}<p class="alltime"><b>{{ p.all_time }}</b> all-time {{ 'win' if p.all_time == 1 else 'wins' }} on the <a href="{{ base }}history/">league list</a>, including Season {{ config.SEASON }} so far</p>{% endif %}
 </div>
 </div></section>

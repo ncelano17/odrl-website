@@ -23,7 +23,7 @@
 <tbody>
 {% for seat, p in seats %}
 {% set d = p.rows.get(s.key) %}
-<tr><td class="car" style="color: {{ t.color }}">{{ seat.car }}</td><th scope="row">{{ m.driver(seat.tag) }}{% if seat.kind != 'driver' %} <small>{{ seat.kind|capitalize }}</small>{% endif %}</th><td class="lic">{{ m.grade(league.grades(seat.tag).get(s.key)) }}</td><td class="n strong">{{ (d.points if d else 0)|num }}</td><td class="n">{{ d.wins if d else 0 }}</td><td class="n">{{ p.all_time|num }}</td><td class="n">{{ d.starts if d else 0 }}</td><td class="n">{{ d.top5 if d else 0 }}</td><td class="n">{{ d.top10 if d else 0 }}</td></tr>
+<tr><td class="car" style="color: {{ t.color }}">{{ seat.car }}</td><th scope="row">{{ m.driver(seat.tag) }}{% if seat.kind != 'driver' %} <small>{{ seat.kind|capitalize }}</small>{% endif %}</th><td class="lic">{{ m.grade(league.grade(seat.tag)) }}</td><td class="n strong">{{ (d.points if d else 0)|num }}</td><td class="n">{{ d.wins if d else 0 }}</td><td class="n">{{ p.all_time|num }}</td><td class="n">{{ d.starts if d else 0 }}</td><td class="n">{{ d.top5 if d else 0 }}</td><td class="n">{{ d.top10 if d else 0 }}</td></tr>
 {% endfor %}
 </tbody></table></div>
 </section>

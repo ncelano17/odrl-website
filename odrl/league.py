@@ -141,9 +141,9 @@ class League:
         name = self.matches.get(person(tag))
         return max((w.wins for w in self.wins if name and person(w.tag) == name), default=None)
 
-    def grades(self, tag):
-        """This driver's license in each series that lists one."""
-        return {k: g[person(tag)] for k, g in self.licenses.items() if person(tag) in g}
+    def grade(self, tag):
+        """This driver's license, the same in every series."""
+        return self.licenses.get(person(tag))
 
     def average_finish(self, series, tag):
         got = [r.pos for race in self.series[series].races if race.kind == "race"
@@ -268,12 +268,11 @@ def _rosters(wb, names, codes):
 
 
 def _licenses(wb, names, warnings):
-    """Each series has its own gamertag and grade columns, side by side under its name."""
+    """person: grade. The tab lists drivers under each series, but a driver has one license, so any of them will do."""
     ws = tables.tab(wb, "Licenses")
     top, cols = tables.pairs_under(ws, [s.name for s in config.SERIES.values()], "Driver Gamertag", "License")
     out = {}
-    for key, s in config.SERIES.items():
-        got = out[key] = {}
+    for s in config.SERIES.values():
         for n in range(top + 1, ws.max_row + 1):
             tag, grade = (tables.value(ws.cell(n, c)) for c in cols[s.name])
             if tag is None or grade is None:
@@ -283,7 +282,8 @@ def _licenses(wb, names, warnings):
                 warnings.append(f"Licenses, row {n}: a {s.name} license is not A, B, C or D, so it isn't shown.")
                 continue
             who = person(str(tag))
-            got.setdefault(person(names.shown.get(who, who)), grade)
+            if out.setdefault(person(names.shown.get(who, who)), grade) != grade:
+                warnings.append(f"Licenses, row {n}: a {s.name} license differs from the one this driver has in an earlier series, which is the one shown.")
     return out
 
 
