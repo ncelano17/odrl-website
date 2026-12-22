@@ -1,6 +1,7 @@
-"""Places gained since the last race, and power rankings. Both are worked out from the race results."""
+"""Places gained since the last race, the playoff bubble, and power rankings."""
 from dataclasses import dataclass
 
+from . import config
 from .league import person
 
 WEIGHTS = (5, 4, 3, 2, 1)  # power rankings: the newest race counts five times, the one before it four times, ...
@@ -58,6 +59,29 @@ def moves(s):
     t = _table(races[:-1], [p for p in s.penalties if p.round not in latest])
     before = sorted((k for k in t if k in now), key=lambda k: ([-v for v in t[k]], now[k]))
     return {k: before.index(k) + 1 - n if k in t else "new" for k, n in now.items()}
+
+
+@dataclass
+class Bubble:
+    track: str  # where the last race before the playoffs is run
+    left: int  # races still to go before the playoffs
+    inside: list  # (driver, points ahead of the first driver outside)
+    outside: list  # (driver, points behind the last driver inside, or None if they can't start enough races)
+
+
+def bubble(s):
+    """Who is in the playoffs right now. None for a series without playoffs, and once the playoffs are on."""
+    every = [r for r in s.races if r.kind == "race"]
+    left = config.PLAYOFF_RACES - len(points_races(s))
+    ranked = [d for d in s.drivers if d.rank is not None]
+    if not config.SERIES[s.key].has_stages or not points_races(s) or left < 0 or len(every) < config.PLAYOFF_RACES or not adds_up(s):
+        return None
+    able = [d for d in ranked if d.starts + left >= config.PLAYOFF_STARTS]  # the others' place passes down (rule 4.3.1)
+    inside, chasing = able[:config.PLAYOFF_DRIVERS], able[config.PLAYOFF_DRIVERS:]
+    if not chasing:
+        return None
+    return Bubble(every[config.PLAYOFF_RACES - 1].track, left, [(d, d.points - chasing[0].points) for d in inside],
+                  [(d, inside[-1].points - d.points if d in chasing else None) for d in ranked if d not in inside])
 
 
 def _power_order(s, races):

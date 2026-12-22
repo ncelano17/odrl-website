@@ -6,7 +6,6 @@ document.querySelectorAll('table.sortable').forEach(function (table) {
     if (heads[i].textContent === 'Driver') return name(row).toLowerCase();
     var cell = row.cells[i], text = (cell.dataset.sort === undefined ? cell.textContent : cell.dataset.sort).trim();
     if (!numeric) return text.toLowerCase();
-    if (text === 'Leader') return 0;
     var n = parseFloat(text.replace(/,/g, ''));
     return isNaN(n) ? null : n;
   }

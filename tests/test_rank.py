@@ -135,3 +135,82 @@ def test_the_whole_series_is_ranked(league, tmp_path):
     render.site(league, tmp_path, "/", NOW)
     board = (tmp_path / "power/index.html").read_text().split('id="nxt"')[1].split("</section>")[0]
     assert all(f">driver{n:02d}</a>" in board for n in range(1, 34))
+
+
+def bubble_series(done=4, total=18, key="nxt", drivers=14):
+    order = [(f"d{i:02}", 60 - 2 * i) for i in range(1, drivers + 1)]
+    s = series([order] * done)
+    s.key = key
+    s.races += [Race(key, n, f"Track {n}", dt.date(2027, 1, 1), 100, "Pending", "race") for n in range(done + 1, total + 1)]
+    for d in s.drivers:
+        d.starts = done
+    return s
+
+
+def test_bubble_counts_from_tenth_place():
+    b = rank.bubble(bubble_series())
+    assert (b.track, b.left) == ("Track 10", 6)
+    assert [d.rank for d, _ in b.inside] == list(range(1, 11)) and [d.rank for d, _ in b.outside] == [11, 12, 13, 14]
+    assert [g for _, g in b.outside] == [8, 16, 24, 32]  # 2 points a race over 4 races
+    assert b.inside[-1][1] == 8 and b.inside[-2][1] == 16
+
+
+def test_premier_duels_do_not_count_towards_the_ten_races():
+    s = bubble_series()
+    s.races.insert(0, Race("nxt", 0, "Daytona Duel 1", None, None, "Complete", "duel", results=[Result(1, "d01", "", 45, 45)]))
+    assert rank.bubble(s).track == "Track 10" and rank.bubble(s).left == 6
+
+
+def test_a_driver_without_enough_starts_gives_the_place_up():
+    s = bubble_series(done=9)
+    s.drivers[1].starts = 4  # one race left, so 5 at most
+    b = rank.bubble(s)
+    assert s.drivers[1] not in [d for d, _ in b.inside] and b.inside[-1][0].rank == 11
+    assert b.outside[0] == (s.drivers[1], None) and b.outside[1][1] == 18
+
+
+def test_no_bubble_without_playoffs_or_once_they_start():
+    assert rank.bubble(bubble_series(key="gn")) is None
+    assert rank.bubble(bubble_series(done=11)) is None
+    assert rank.bubble(bubble_series(done=0)) is None
+    assert rank.bubble(bubble_series(drivers=9)) is None
+    s = bubble_series()
+    s.drivers[0].points += 2000
+    assert rank.bubble(s) is None
+    assert rank.bubble(bubble_series(done=10)).left == 0
+
+
+def test_bubble_and_behind_on_the_page(league, tmp_path, browser):  # noqa: F811
+    league.series["nxt"] = bubble_series(drivers=18)
+    long = "A very long gamertag that would not fit"
+    league.series["nxt"].drivers[10].tag = long
+    for r in league.series["nxt"].races[:4]:
+        r.results[10].tag = long
+    render.site(league, tmp_path, "http://localhost:4173/", NOW)
+    c = browser.new_context(viewport={"width": 390, "height": 800})
+    c.route("https://**", lambda r: r.abort())
+
+    def serve(route):
+        f = tmp_path / route.request.url.removeprefix("http://localhost:4173/").split("#")[0].split("?")[0]
+        f = f / "index.html" if f.is_dir() else f
+        route.fulfill(path=f) if f.is_file() else route.abort()
+    c.route("http://localhost:4173/**", serve)
+    p = c.new_page()
+    p.set_default_timeout(4000)
+    p.goto("http://localhost:4173/nxt/")
+    ends = lambda q: [x.split()[-1] for x in p.locator(q + " tbody tr").all_inner_texts()]  # noqa: E731
+    assert ends(".bubble .in") == ["+40", "+32", "+24", "+16", "+8"]
+    assert ends(".bubble .out") == ["\u22128", "\u221216", "\u221224", "\u221232", "\u221240"]
+    assert p.evaluate("Math.max(...[...document.querySelectorAll('.bubble .two table')].map(t => t.getBoundingClientRect().right))") <= 370
+    assert not p.locator(".bubble details table").is_visible()
+    p.locator(".bubble summary").click()
+    assert ends(".bubble details") == ["\u221248", "\u221256", "\u221264"]
+    behind = lambda: [r.locator("td").nth(3).inner_text() for r in p.locator(".sortable tbody tr").all()[:3]]  # noqa: E731
+    assert behind() == ["Leader", "\u22128", "\u221216"]
+    p.get_by_role("button", name="Behind", exact=True).click()
+    assert behind() == ["Leader", "\u22128", "\u221216"]
+    p.get_by_role("button", name="Behind", exact=True).click()
+    assert behind()[0] == "\u2212136"
+    assert p.evaluate("document.documentElement.scrollWidth") <= 390
+    c.close()
+    assert "Playoff bubble" not in (tmp_path / "gn/index.html").read_text()

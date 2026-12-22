@@ -8,6 +8,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SEASON = 14
 PREVIEW = True  # shows a "Preview" banner and asks search engines to stay away
+PLAYOFF_RACES = 10  # points races before the playoffs begin (rule 4.1)
+PLAYOFF_DRIVERS = 10  # how many drivers make them, on points only (rule 4.3)
+PLAYOFF_STARTS = 6  # races a driver must start to be allowed in (rule 5.2)
 JOIN_LINK = "https://discord.gg/U7ySnvaTZS"
 
 # The sheets hold real names, so their addresses are never written in this

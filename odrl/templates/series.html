@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 {% import "base.html" as m with context %}
+{% macro cut(rows, head, sign) %}<table><thead><tr><th scope="col">Pos</th><th scope="col">Driver</th><th scope="col" class="n">Points</th><th scope="col" class="n">{{ head }}</th></tr></thead>
+<tbody>{% for d, gap in rows %}<tr><td>{{ d.rank }}</td><th scope="row">{{ m.tag(d.tag, d.team, d.car) }}</th><td class="n">{{ d.points|num }}</td><td class="n strong">{% if gap is none %}Too few starts{% elif gap %}{{ sign }}{{ gap|num }}{% else %}Tied{% endif %}</td></tr>{% endfor %}</tbody></table>{% endmacro %}
 {% block title %}{{ info.name }}{% endblock %}
 {% block body %}
 {% set ranked = s.drivers|selectattr('rank')|list %}
@@ -27,6 +29,17 @@
 {% endif %}
 </div></section>
 <main class="wrap stack">
+{% if bubble %}
+<section class="bubble">
+<h2>Playoff bubble</h2>
+<p>The top {{ bubble.inside|length }} in points {% if bubble.left %}after {{ bubble.track|short }} make the playoffs. {{ many(bubble.left, 'race') }} to go.{% else %}after {{ bubble.track|short }} made the playoffs.{% endif %}</p>
+<div class="two">
+<div class="in"><h3>Last ones in</h3>{{ cut(bubble.inside[-5:], 'Ahead', '+') }}</div>
+<div class="out"><h3>Outside looking in</h3>{{ cut(bubble.outside[:5], 'Behind', MINUS) }}</div>
+</div>
+{% if bubble.outside|length > 5 %}<details><summary>Show everyone else outside ({{ bubble.outside|length - 5 }})</summary>{{ cut(bubble.outside[5:], 'Behind', MINUS) }}</details>{% endif %}
+</section>
+{% endif %}
 <section>
 <div class="headrow"><h2>Driver standings</h2>{% if last %}<a href="{{ base }}power/#{{ info.key }}">See power rankings</a>{% endif %}</div>
 <div class="scroll"><table class="sortable" data-find="Find a driver" style="min-width: {{ 1060 if info.has_stages else 860 }}px">
@@ -34,7 +47,7 @@
 <tbody>
 {% for d in s.drivers %}
 {% set mv = moved.get(person(d.tag)) %}
-<tr><td>{{ d.rank|dash }}</td><td data-sort="{{ '' if mv is none else mv }}">{{ m.move(mv) }}</td><th scope="row">{{ m.tag(d.tag, d.team, d.car) }}</th><td class="n strong">{{ d.points|num }}</td><td class="n">{{ (lead - d.points)|num if d.rank and d.points != lead else ('Leader' if d.rank else ''|dash) }}</td><td class="gap">{{ m.team(d.team) }}</td><td class="n">{{ d.starts }}</td><td class="n">{{ parks(s, d.tag) }}</td><td class="n">{{ d.wins }}</td>{% if info.has_stages %}<td class="n">{{ d.stage_wins|num }}</td>{% endif %}<td class="n">{{ d.top5 }}</td><td class="n">{{ d.top10 }}</td>{% if info.has_stages %}<td class="n">{{ d.playoff_points|num }}</td>{% endif %}</tr>
+<tr><td>{{ d.rank|dash }}</td><td data-sort="{{ '' if mv is none else mv }}">{{ m.move(mv) }}</td><th scope="row">{{ m.tag(d.tag, d.team, d.car) }}</th><td class="n strong">{{ d.points|num }}</td><td class="n"{% if d.rank %} data-sort="{{ lead - d.points }}"{% endif %}>{{ MINUS ~ (lead - d.points)|num if d.rank and d.points != lead else ('Leader' if d.rank else ''|dash) }}</td><td class="gap">{{ m.team(d.team) }}</td><td class="n">{{ d.starts }}</td><td class="n">{{ parks(s, d.tag) }}</td><td class="n">{{ d.wins }}</td>{% if info.has_stages %}<td class="n">{{ d.stage_wins|num }}</td>{% endif %}<td class="n">{{ d.top5 }}</td><td class="n">{{ d.top10 }}</td>{% if info.has_stages %}<td class="n">{{ d.playoff_points|num }}</td>{% endif %}</tr>
 {% endfor %}
 </tbody></table></div>
 </section>

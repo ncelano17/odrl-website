@@ -143,3 +143,6 @@ footer .wrap{padding-top:28px;padding-bottom:28px;display:flex;flex-wrap:wrap;ju
 .jump{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
 #main section[id]{scroll-margin-top:20px}
 .power .gap{white-space:nowrap}.fins{display:inline-flex;gap:6px}.fins>span{min-width:44px;text-align:center;background:#2b2b2b;border-radius:4px;padding:2px 6px}.fins>.won{background:var(--green)}
+.bubble>p{margin:0 0 20px}.bubble h3{margin:0 0 8px}.bubble .two{gap:36px 64px}.bubble table{table-layout:fixed}.bubble th:first-child{width:44px}.bubble th:nth-child(3){width:64px}.bubble th:nth-child(4){width:72px}.bubble .tag{display:flex}.bubble .tag a{min-width:0;white-space:normal;overflow-wrap:anywhere;padding:10px 0}.bubble .in td:last-child{color:var(--green)}
+.bubble details{margin-top:20px}.bubble summary{cursor:pointer;font-weight:600;padding:12px 0;text-decoration:underline;text-underline-offset:4px}
+@media (max-width:700px){.bubble th:first-child{width:40px}.bubble th:nth-child(3){width:58px}.bubble th:nth-child(4){width:64px}.bubble .tag{gap:6px}.bubble .badge{width:34px;height:26px;font-size:15px}}
