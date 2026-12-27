@@ -379,6 +379,8 @@ def _series(wb, series, seats, names, codes, warnings):
     ows = tables.tab(wb, otab)
     owners = []
     for r in tables.read(ows, ["Owner", "Rank", "Starts", "Points", "Wins"], "Owner", within=7):
+        if person(str(r["Owner"])) == "promoted":  # where the sheet moves drivers who left for a higher series; not an owner
+            continue
         at = f"{otab}, row {r['row']}"
         code = _owner_name(series, names.check(r["Owner"], at), codes)
         owners.append(Owner(_num(r["Rank"], f"{at}, Rank"), code if series.key == "gn" else str(r["Owner"]), code,

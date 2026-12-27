@@ -142,3 +142,12 @@ def test_shown_name_replaces_the_sheet_name_everywhere(tmp_path):
     render.site(lgx, tmp_path, "/", dt.datetime(2026, 12, 21, 20, tzinfo=dt.timezone.utc))
     assert (tmp_path / "drivers/bolt/index.html").exists()
     assert not any("[SMS]Bolt" in p.read_text() for p in tmp_path.rglob("*.html"))
+
+
+def test_promoted_is_not_shown_as_an_owner():
+    def change(s):
+        ws = s["Grand National Owner Standings"]
+        row = next(n for n in range(8, 60) if ws.cell(n, 1).value is None)
+        for c, v in enumerate(["Promoted", None, 0, 0, 0, 0], 1):
+            ws.cell(row, c).value = v
+    assert "Promoted" not in [o.name for o in variant(change).series["gn"].owners]
